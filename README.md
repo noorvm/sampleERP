@@ -60,23 +60,13 @@ SKYEBYTE POS
 │   └── Branch Operations
 │
 ├── Accountant Portal
-│   ├── Dashboard
-│   ├── Purchase Management
-│   ├── Suppliers
-│   ├── Sales Reports
-│   ├── Payroll Verification
-│   ├── Customer Accounts
-│   └── Financial Reports
-│
-└── HR Portal
-    ├── Dashboard
-    ├── Employee Management
-    ├── Attendance
-    ├── Leave Management
-    ├── Salary & Payroll
-    ├── Recruitment
-    ├── Employee Documents
-    └── HR Reports
+   ├── Dashboard
+   ├── Purchase Management
+   ├── Suppliers
+   ├── Sales Reports
+   ├── Payroll Verification
+   ├── Customer Accounts
+   └── Financial Reports
 ```
 
 ## Technology Stack
