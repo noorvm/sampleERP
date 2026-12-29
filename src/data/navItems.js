@@ -18,7 +18,7 @@ import {
   CreditCardPlus,
   CheckCircle2,
 } from 'lucide-react';
-
+import icon from 'lucide-react/icons/';
 export const NAV_ITEMS = [
   // Overview (pinned at top)
   {
@@ -45,6 +45,12 @@ export const NAV_ITEMS = [
     path: '/notepad',
     icon: NotebookPen,
   },
+    {
+    id: 'whatsapp-hub',
+    label: 'WhatsApp',
+    path: '/whatsapp',
+    icon: MessageCircle,
+  },
 
   // Sales & Customers
   {
@@ -53,6 +59,11 @@ export const NAV_ITEMS = [
     category: 'Sales & Customers',
     path: '/sales/new-bill',
     icon: ShoppingBag,
+  },
+  {
+    id: 'Camera',
+    label: 'Camera',
+    icon: Camera,
   },
   {
     id: 'customer-management',
@@ -191,13 +202,6 @@ export const NAV_ITEMS = [
   }, */
 
   // Other
-  {
-    id: 'whatsapp-hub',
-    label: 'WhatsApp',
-    category: 'Other',
-    path: '/whatsapp',
-    icon: MessageCircle,
-  },
   {
     id: 'marketing',
     label: 'Marketing',
