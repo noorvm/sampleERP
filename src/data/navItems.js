@@ -14,6 +14,8 @@ import {
   Receipt,
   BarChart2,
   UserCog,
+  Wrench,
+  CreditCardPlus,
   CheckCircle2,
 } from 'lucide-react';
 
@@ -30,6 +32,12 @@ export const NAV_ITEMS = [
     label: 'Branch Management',
     path: '/branches',
     icon: Building2,
+  },
+  {
+    id: 'technician-info',
+    label: 'Technician Info',
+    path: '/technician-info',
+    icon: Wrench,
   },
   {
     id: 'notepad',
@@ -144,6 +152,13 @@ export const NAV_ITEMS = [
       { id: 'product-wise-profit', label: 'Product-wise Profit', path: '/reports/product-profit' },
       { id: 'calendar-view', label: 'Calendar View', path: '/reports/calendar' },
     ],
+  },
+  {
+    id: 'Transaction',
+    label: 'Transaction',
+    category: 'Finance & Reports',
+    path: '/transactions/upi',
+    icon: CreditCardPlus,
   },
 
   // People & Approvals

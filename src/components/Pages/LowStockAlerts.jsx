@@ -1,17 +1,20 @@
-import { AlertTriangle } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { AlertTriangle, Plus } from 'lucide-react';
 import { useErp } from '../../context/ErpContext';
 import { sortByStockStatus } from '../../utils/statusSort';
 import SimplePage from '../common/SimplePage';
 import StatusBadge from '../common/StatusBadge';
 
 export default function LowStockAlerts() {
-  const { products } = useErp();
+  const navigate = useNavigate();
+  const { products, filterByBranch } = useErp();
+  const scoped = filterByBranch(products);
   const rows = sortByStockStatus(
-    products
-      .filter((p) => p.qty <= p.lowStockThreshold)
+    scoped
+      .filter((p) => Number(p.qty) <= Number(p.lowStockThreshold || 0))
       .map((p) => ({
         ...p,
-        alertStatus: p.qty <= 0 ? 'Out of Stock' : 'Low Stock',
+        alertStatus: Number(p.qty) <= 0 ? 'Out of Stock' : 'Low Stock',
       }))
   );
 
@@ -23,7 +26,7 @@ export default function LowStockAlerts() {
       exportName="low-stock-alerts.csv"
       kpis={[
         { label: 'Alert Items', value: rows.length, icon: AlertTriangle, color: '#d93829' },
-        { label: 'Out of Stock', value: rows.filter((r) => r.qty === 0).length },
+        { label: 'Out of Stock', value: rows.filter((r) => Number(r.qty) <= 0).length },
       ]}
       columns={[
         { key: 'id', label: 'SKU' },
@@ -32,6 +35,24 @@ export default function LowStockAlerts() {
         { key: 'lowStockThreshold', label: 'Min Threshold', numeric: true },
         { key: 'vendorName', label: 'Preferred Supplier' },
         { key: 'alertStatus', label: 'Alert', render: (r) => <StatusBadge status={r.alertStatus} /> },
+        {
+          key: 'action',
+          label: 'Action',
+          render: (r) => (
+            <button
+              type="button"
+              className="pos-btn pos-btn-primary pos-btn-sm"
+              onClick={() =>
+                navigate('/inventory/stock-entry', {
+                  state: { openProductId: r.id },
+                })
+              }
+            >
+              <Plus size={13} />
+              Add Stock
+            </button>
+          ),
+        },
       ]}
       rows={rows}
       emptyText="All products are above their low-stock thresholds."

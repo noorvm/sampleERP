@@ -31,6 +31,220 @@ const STORE_STORAGE_KEY = 'skyebyte_erp_store';
 const COMPANY_STORAGE_KEY = 'skyebyte_erp_company_settings';
 const NOTEPAD_STORAGE_KEY = 'skyebyte_erp_personal_notes';
 const DELIVERIES_STORAGE_KEY = 'skyebyte_erp_deliveries';
+const TECHNICIANS_STORAGE_KEY = 'skyebyte_erp_technicians_v2';
+const LEGACY_TECHNICIANS_STORAGE_KEY = 'skyebyte_erp_technicians';
+const TECHNICIANS_DEMO_SEEDED_KEY = 'skyebyte_erp_technicians_demo_seeded_v1';
+
+const INITIAL_STOCK_INBOX_REQUESTS = [
+  {
+    reqId: 'REQ-1041',
+    branch: 'Main Store',
+    submittedBy: 'Rahul Menon',
+    role: 'Accountant',
+    timestamp: '2026-12-11 03:45 PM',
+    productName: 'Samsung Galaxy A55 5G',
+    brand: 'Samsung',
+    itemType: 'Mobile Phones',
+    category: 'Electronics & Appliances',
+    addingQty: 25,
+    unit: 'Pcs',
+    modelSerial: 'SM-A556E',
+    batchNo: 'BAT-2612M',
+    hsn: '85171300',
+    gstPct: 18,
+    cgstPct: 9,
+    sgstPct: 9,
+    mrp: 39999,
+    purchased: 31500,
+    marginPct: 4.92,
+    marginAmt: 1550,
+    sellExcl: 33050,
+    discPct: 2,
+    finalIncl: 38219,
+  },
+  {
+    reqId: 'REQ-1042',
+    branch: 'Main Store',
+    submittedBy: 'Anjali Nair',
+    role: 'Accountant',
+    timestamp: '2026-12-11 04:10 PM',
+    productName: 'LG 43" 4K Smart UHD TV',
+    brand: 'LG',
+    itemType: 'LED TV',
+    category: 'Electronics & Appliances',
+    addingQty: 8,
+    unit: 'Pcs',
+    modelSerial: '43UR7500',
+    batchNo: 'BAT-2612L',
+    hsn: '85287219',
+    gstPct: 18,
+    cgstPct: 9,
+    sgstPct: 9,
+    mrp: 34990,
+    purchased: 26000,
+    marginPct: 7.56,
+    marginAmt: 1966,
+    sellExcl: 27966,
+    discPct: 0,
+    finalIncl: 33000,
+  },
+  {
+    reqId: 'REQ-1043',
+    branch: 'Main Store',
+    submittedBy: 'Fathima Beevi',
+    role: 'Accountant',
+    timestamp: '2026-12-12 10:15 AM',
+    productName: 'Dell Inspiron 15 3530 Laptop',
+    brand: 'Dell',
+    itemType: 'Laptops',
+    category: 'Electronics & Appliances',
+    addingQty: 12,
+    unit: 'Pcs',
+    modelSerial: 'INSP-3530-I5',
+    batchNo: 'BAT-2612D',
+    hsn: '84713010',
+    gstPct: 18,
+    cgstPct: 9,
+    sgstPct: 9,
+    mrp: 58990,
+    purchased: 46500,
+    marginPct: 7.53,
+    marginAmt: 3500,
+    sellExcl: 50000,
+    discPct: 0,
+    finalIncl: 59000,
+  },
+  {
+    reqId: 'REQ-1044',
+    branch: 'Main Store',
+    submittedBy: 'Deepak Menon',
+    role: 'Accountant',
+    timestamp: '2026-12-12 11:30 AM',
+    productName: 'Bosch 7kg Front Load Washing Machine',
+    brand: 'Bosch',
+    itemType: 'Washing Machines',
+    category: 'Electronics & Appliances',
+    addingQty: 6,
+    unit: 'Pcs',
+    modelSerial: 'WAJ2426WIN',
+    batchNo: 'BAT-2612B',
+    hsn: '84501100',
+    gstPct: 18,
+    cgstPct: 9,
+    sgstPct: 9,
+    mrp: 34490,
+    purchased: 25800,
+    marginPct: 8.53,
+    marginAmt: 2200,
+    sellExcl: 28000,
+    discPct: 0,
+    finalIncl: 33040,
+  },
+];
+
+const INITIAL_TECHNICIANS = [
+  {
+    id: 'TECH-01',
+    name: 'Suhail P. K.',
+    company: 'Nikshan Electronics',
+    phone: '+91 98472 60114',
+    address: '2nd Floor, Nikshan Service Plaza, Bank Road, Kannur - 670001',
+    services: '4K Smart LED Panels, Digital Stabilizers, Wall Mounting',
+  },
+  {
+    id: 'TECH-02',
+    name: 'Vineeth Kumar',
+    company: 'Nikshan Electronics',
+    phone: '+91 94468 33190',
+    address: 'Near Bus Terminal, Thalassery Service Hub, Kannur Dist. - 670101',
+    services: 'Display Board Replacement, Onsite Warranty, Power Supply Repair',
+  },
+  {
+    id: 'TECH-03',
+    name: 'Midhun George',
+    company: 'Honeywell',
+    phone: '+91 97440 88219',
+    address: 'Suite 4B, Cyber Arcade, South Bazar, Kannur - 670002',
+    services: 'Barcode Scanner Setup, RF Cradles, Firmware Updates',
+  },
+  {
+    id: 'TECH-04',
+    name: 'Harisankar T.',
+    company: 'UTL Solar',
+    phone: '+91 98954 71205',
+    address: 'NH-66 Bypass, Chovva Industrial Estate, Kannur - 670006',
+    services: 'Solar Inverter Servicing, MPPT Setup, Battery Bank Check',
+  },
+  {
+    id: 'TECH-05',
+    name: 'Jaseer Ali',
+    company: 'UTL Solar',
+    phone: '+91 96051 44908',
+    address: 'Main Road, Taliparamba Service Point, Kannur - 670141',
+    services: 'Solar Panel Installation, Grid Tie-in, Wiring Inspection',
+  },
+  {
+    id: 'TECH-06',
+    name: 'Praveen Raj',
+    company: 'Epson India',
+    phone: '+91 99473 12870',
+    address: 'Ground Floor, Metro Tower, Caltex Junction, Kannur - 670002',
+    services: 'Thermal Printer Repair, Auto-Cutter Servicing, Print Head Cleaning',
+  },
+  {
+    id: 'TECH-07',
+    name: 'Arun Das',
+    company: 'SkyeByte Systems',
+    phone: '+91 98470 55231',
+    address: '2nd Floor, SkyeByte Arcade, Fort Road, Kannur - 670001',
+    services: 'POS Terminal Setup, Cash Drawer Repair, Software Configuration',
+  },
+];
+
+function sanitizeTechniciansList(list) {
+  if (!Array.isArray(list)) return [];
+  return list.filter(
+    (t) =>
+      t &&
+      typeof t.id === 'string' &&
+      typeof t.name === 'string' &&
+      typeof t.company === 'string'
+  );
+}
+
+function loadTechnicians() {
+  try {
+    const raw = localStorage.getItem(TECHNICIANS_STORAGE_KEY);
+    const legacyRaw = localStorage.getItem(LEGACY_TECHNICIANS_STORAGE_KEY);
+    const current = raw !== null
+      ? sanitizeTechniciansList(JSON.parse(raw))
+      : legacyRaw
+        ? sanitizeTechniciansList(JSON.parse(legacyRaw))
+        : [];
+
+    const demoById = new Map(INITIAL_TECHNICIANS.map((t) => [t.id, t]));
+    const backfilledCurrent = current.map((t) => {
+      const demo = demoById.get(t.id);
+      if (demo && !String(t.address || '').trim() && demo.address) {
+        return { ...t, address: demo.address };
+      }
+      return t;
+    });
+
+    const alreadySeeded =
+      localStorage.getItem(TECHNICIANS_DEMO_SEEDED_KEY) === 'true';
+
+    if (alreadySeeded) {
+      return raw !== null ? backfilledCurrent : INITIAL_TECHNICIANS;
+    }
+
+    const existingIds = new Set(backfilledCurrent.map((t) => t.id));
+    const missingDemo = INITIAL_TECHNICIANS.filter((t) => !existingIds.has(t.id));
+    return [...backfilledCurrent, ...missingDemo];
+  } catch {
+    return INITIAL_TECHNICIANS;
+  }
+}
 
 const INITIAL_DELIVERIES = [];
 const LEGACY_DEMO_DELIVERY_IDS = new Set([
@@ -218,6 +432,9 @@ export function ErpProvider({ children }) {
   // Single-branch system: keep scope locked to the main store
   const setSelectedBranch = () => setSelectedBranchState(DEFAULT_STORE_ID);
   const [products, setProducts] = useState(INITIAL_PRODUCTS);
+  const [stockInboxRequests, setStockInboxRequests] = useState(
+    INITIAL_STOCK_INBOX_REQUESTS
+  );
   const [purchases, setPurchases] = useState(INITIAL_PURCHASES);
   const [suppliers, setSuppliers] = useState(INITIAL_SUPPLIERS);
   const [customers, setCustomers] = useState(INITIAL_CUSTOMERS);
@@ -234,6 +451,16 @@ export function ErpProvider({ children }) {
   const [userDocuments, setUserDocuments] = useState(INITIAL_USER_DOCUMENTS);
   const [personalNotes, setPersonalNotes] = useState(loadPersonalNotes);
   const [deliveries, setDeliveries] = useState(loadDeliveries);
+  const [technicians, setTechnicians] = useState(loadTechnicians);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(TECHNICIANS_STORAGE_KEY, JSON.stringify(technicians));
+      localStorage.setItem(TECHNICIANS_DEMO_SEEDED_KEY, 'true');
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [technicians]);
 
   useEffect(() => {
     try {
@@ -347,6 +574,7 @@ export function ErpProvider({ children }) {
       warehouse: item.warehouse || 'Main Store Godown',
       name: item.name,
       category: item.category || 'POS Hardware',
+      itemType: item.itemType || item.category || 'POS Hardware',
       brand: item.brand || 'Generic',
       modelNo: item.modelNo || 'STD-01',
       serialNo: item.serialNo || `SN-${Date.now().toString().slice(-5)}`,
@@ -363,6 +591,8 @@ export function ErpProvider({ children }) {
       purchasedPrice: Number(item.purchasedPrice || 0),
       sellPrice: Number(item.sellPrice || 0),
       mrp: Number(item.mrp || item.sellPrice || 0),
+      discountPct: Number(item.discountPct || 0),
+      warrantyPeriod: item.warrantyPeriod || '',
       vendorName: item.vendorName || 'Malabar Tech Distributors',
       billAttachments: Array.isArray(item.billAttachments) ? item.billAttachments : [],
       image: item.image || '',
@@ -371,10 +601,116 @@ export function ErpProvider({ children }) {
     return nextProduct;
   };
 
-  const adjustProductStock = (id, delta) => {
+  const adjustProductStock = (id, delta, extraSerials = []) => {
     setProducts((prev) =>
-      prev.map((p) => (p.id === id ? { ...p, qty: Math.max(0, Number(p.qty) + Number(delta)) } : p))
+      prev.map((p) => {
+        if (p.id !== id) return p;
+        const nextQty = Math.max(0, Number(p.qty) + Number(delta));
+        if (!Array.isArray(extraSerials) || extraSerials.length === 0) {
+          return { ...p, qty: nextQty };
+        }
+        const existing = Array.isArray(p.serialNumbers)
+          ? [...p.serialNumbers]
+          : p.serialNo
+          ? [p.serialNo]
+          : [];
+        const seen = new Set(existing.map((s) => String(s || '').trim().toUpperCase()));
+        extraSerials.forEach((sn) => {
+          const clean = String(sn || '').trim();
+          if (clean && !seen.has(clean.toUpperCase())) {
+            existing.push(clean);
+            seen.add(clean.toUpperCase());
+          }
+        });
+        return {
+          ...p,
+          qty: nextQty,
+          serialNumbers: existing,
+          serialNo: p.serialNo || existing[0] || '',
+        };
+      })
     );
+  };
+
+  const updateStockInboxRequest = (reqId, patch) => {
+    setStockInboxRequests((prev) =>
+      prev.map((item) => {
+        if (item.reqId !== reqId) return item;
+        const qty = Number(patch.addingQty) || item.addingQty;
+        const sell = Number(patch.sellExcl) || item.sellExcl;
+        const mrp = Number(patch.mrp) || item.mrp;
+        const marginAmt = sell - item.purchased;
+        const marginPct =
+          item.purchased > 0
+            ? Number(((marginAmt / item.purchased) * 100).toFixed(2))
+            : 0;
+        const finalIncl = Number((sell * (1 + item.gstPct / 100)).toFixed(2));
+        return {
+          ...item,
+          addingQty: qty,
+          sellExcl: sell,
+          mrp,
+          marginAmt,
+          marginPct,
+          finalIncl,
+        };
+      })
+    );
+  };
+
+  const acceptStockInboxRequest = (reqId) => {
+    const req = stockInboxRequests.find((item) => item.reqId === reqId);
+    if (!req) return null;
+
+    const addQty = Math.max(0, Number(req.addingQty || 0));
+    const targetName = String(req.productName || '').trim().toLowerCase();
+    const targetModel = String(req.modelSerial || '').trim().toLowerCase();
+
+    const existing = products.find(
+      (p) =>
+        String(p.name || '').trim().toLowerCase() === targetName ||
+        (targetModel &&
+          targetModel !== '—' &&
+          String(p.modelNo || '').trim().toLowerCase() === targetModel)
+    );
+
+    if (existing) {
+      setProducts((prev) =>
+        prev.map((p) =>
+          p.id === existing.id
+            ? {
+                ...p,
+                qty: Math.max(0, Number(p.qty || 0) + addQty),
+                batchNo: req.batchNo || p.batchNo,
+                purchasedPrice: Number(req.purchased || p.purchasedPrice),
+                sellPrice: Number(req.sellExcl || p.sellPrice),
+                mrp: Number(req.mrp || p.mrp),
+                discountPct: Number(req.discPct ?? p.discountPct ?? 0),
+              }
+            : p
+        )
+      );
+    } else {
+      addProduct({
+        name: req.productName,
+        brand: req.brand,
+        itemType: req.itemType,
+        category: req.category,
+        modelNo: req.modelSerial,
+        batchNo: req.batchNo,
+        hsnCode: req.hsn,
+        qty: addQty,
+        unit: req.unit || 'Pcs',
+        gstPct: req.gstPct,
+        mrp: req.mrp,
+        purchasedPrice: req.purchased,
+        sellPrice: req.sellExcl,
+        discountPct: req.discPct,
+      });
+    }
+
+    setStockInboxRequests((prev) => prev.filter((item) => item.reqId !== reqId));
+    return existing ? { mode: 'updated', name: existing.name, qty: addQty } : { mode: 'created', name: req.productName, qty: addQty };
   };
 
   const addCustomer = (cust) => {
@@ -1178,6 +1514,54 @@ export function ErpProvider({ children }) {
     );
   };
 
+  const addTechnician = ({ name, company, phone, address, services }) => {
+    const cleanName = String(name || '').trim();
+    const cleanCompany = String(company || '').trim();
+    const cleanPhone = String(phone || '').trim();
+    const cleanAddress = String(address || '').trim();
+    const cleanServices = String(services || '').trim();
+    if (!cleanName || !cleanCompany || !cleanServices) return null;
+    const newTech = {
+      id: `TECH-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      name: cleanName,
+      company: cleanCompany,
+      phone: cleanPhone,
+      address: cleanAddress,
+      services: cleanServices,
+      createdAt: formatPersonalNoteTimestamp(),
+    };
+    setTechnicians((prev) => [newTech, ...prev]);
+    return newTech;
+  };
+
+  const updateTechnician = (id, { name, company, phone, address, services }) => {
+    const cleanName = String(name || '').trim();
+    const cleanCompany = String(company || '').trim();
+    const cleanPhone = String(phone || '').trim();
+    const cleanAddress = String(address || '').trim();
+    const cleanServices = String(services || '').trim();
+    if (!id || !cleanName || !cleanCompany || !cleanServices) return;
+    setTechnicians((prev) =>
+      prev.map((tech) =>
+        tech.id === id
+          ? {
+              ...tech,
+              name: cleanName,
+              company: cleanCompany,
+              phone: cleanPhone,
+              address: cleanAddress,
+              services: cleanServices,
+              updatedAt: formatPersonalNoteTimestamp(),
+            }
+          : tech
+      )
+    );
+  };
+
+  const deleteTechnician = (id) => {
+    setTechnicians((prev) => prev.filter((tech) => tech.id !== id));
+  };
+
   const markDeliveryPaymentReceived = (deliveryId, paymentMethod) => {
     const target = deliveries.find((d) => d.id === deliveryId);
     if (!target || target.paymentStatus === 'Received') return;
@@ -1235,6 +1619,9 @@ export function ErpProvider({ children }) {
         products,
         addProduct,
         adjustProductStock,
+        stockInboxRequests,
+        acceptStockInboxRequest,
+        updateStockInboxRequest,
         purchases,
         addPurchase,
         updatePurchaseStatus,
@@ -1284,6 +1671,10 @@ export function ErpProvider({ children }) {
         assignDeliveryPerson,
         markDeliverySuccess,
         markDeliveryPaymentReceived,
+        technicians,
+        addTechnician,
+        updateTechnician,
+        deleteTechnician,
       }}
     >
       {children}

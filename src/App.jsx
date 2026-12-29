@@ -139,6 +139,8 @@ import IncentivesCommission from './components/Pages/IncentivesCommission';
 import EmployeePerformance from './components/Pages/EmployeePerformance';
 import EmployeeDocuments from './components/Pages/EmployeeDocuments';
 import ResignationExit from './components/Pages/ResignationExit';
+import TechnicianInfo from './components/Pages/TechnicianInfo';
+import Transactions from './components/Pages/Transactions';
 
 // Reports & Analytics
 import SalesReports from './components/Pages/SalesReports';
@@ -374,6 +376,15 @@ export default function App() {
                 <Route path="/hr/performance" element={<EmployeePerformance />} />
                 <Route path="/hr/documents" element={<EmployeeDocuments />} />
                 <Route path="/hr/exit" element={<ResignationExit />} />
+
+                {/* Technician Info */}
+                <Route path="/technician-info" element={<TechnicianInfo />} />
+
+                {/* Transactions */}
+                <Route path="/transactions" element={<Navigate to="/transactions/upi" replace />} />
+                <Route path="/transactions/upi" element={<Transactions mode="UPI" />} />
+                <Route path="/transactions/cash" element={<Transactions mode="Cash" />} />
+                <Route path="/transactions/bank" element={<Transactions mode="Bank" />} />
 
                 {/* Reports & Analytics */}
                 <Route path="/reports/sales" element={<SalesReports />} />
