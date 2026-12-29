@@ -27,6 +27,7 @@ export default function ProductCategories() {
 
       columns={[
         { key: 'category', label: 'Category Name' },
+        { key: 'skuCount', label: 'Products / SKUs', numeric: true },
         { key: 'totalUnits', label: 'Units in Stock', numeric: true },
         { key: 'stockValue', label: 'Stock Value', numeric: true, render: (r) => formatINR(r.stockValue) },
       ]}

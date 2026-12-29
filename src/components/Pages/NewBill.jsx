@@ -12,12 +12,14 @@ import {
   X,
   Package,
   ScanBarcode,
+  Camera,
   Truck,
   MapPin,
   Pencil,
 } from 'lucide-react';
 import { formatINR, useErp } from '../../context/ErpContext';
 import SalesBillingTabs from '../common/SalesBillingTabs';
+import QrScannerModal from '../common/QrScannerModal';
 import {
   lookupLocationByPincode,
   resolveLocationByPincode,
@@ -57,6 +59,12 @@ export default function NewBill() {
 
   const [search, setSearch] = useState('');
   const [serialSearch, setSerialSearch] = useState('');
+  const [isScanningSerial, setIsScanningSerial] = useState(false);
+  const [showCameraScanner, setShowCameraScanner] = useState(false);
+  const [scanFeedback, setScanFeedback] = useState({ type: '', msg: '' });
+  const serialInputRef = useRef(null);
+  const scanIdleTimerRef = useRef(null);
+  const scanBurstRef = useRef({ count: 0, lastAt: 0 });
   const [categoryFilter, setCategoryFilter] = useState('ALL');
   const [billType, setBillType] = useState('GST');
   const [taxMode, setTaxMode] = useState('INTRA'); // INTRA = CGST+SGST, INTER = IGST
@@ -118,6 +126,7 @@ export default function NewBill() {
             rate: Number(it.rate ?? prod?.sellPrice ?? 0),
             discountPct: Number(it.discountPct || 0),
             gstPct: Number(it.gstPct ?? prod?.gstPct ?? 18),
+            scannedSerials: Array.isArray(it.scannedSerials) ? it.scannedSerials : [],
           };
         })
       );
@@ -178,28 +187,255 @@ export default function NewBill() {
     });
   }, [scopedProducts, search, serialSearch, categoryFilter]);
 
-  const handleSerialSearchKeyDown = (e) => {
-    if (e.key !== 'Enter') return;
-    e.preventDefault();
-    const sn = serialSearch.trim().toLowerCase();
-    if (!sn) return;
-    const exactMatch = scopedProducts.find(
-      (p) =>
-        String(p.serialNo || '').trim().toLowerCase() === sn ||
-        (Array.isArray(p.serialNumbers) &&
-          p.serialNumbers.some((s) => String(s || '').trim().toLowerCase() === sn))
-    );
-    const target = exactMatch || (filteredProducts.length === 1 ? filteredProducts[0] : null);
-    if (target) {
-      addToCart(target);
-      if (Number(target.qty) > 0) {
-        const displaySn = getMatchedSerialLabel(target, sn);
-        showToast(`Added ${target.name} (S/N: ${displaySn}) to cart.`, 'success');
-        setSerialSearch('');
-      }
-    } else if (filteredProducts.length === 0) {
-      showToast(`No product found for serial no "${serialSearch.trim()}".`, 'error');
+  const clearScanTimer = () => {
+    if (scanIdleTimerRef.current) {
+      clearTimeout(scanIdleTimerRef.current);
+      scanIdleTimerRef.current = null;
     }
+  };
+
+  useEffect(() => {
+    return () => {
+      clearScanTimer();
+    };
+  }, []);
+
+  const findExactSerialMatch = (rawCode) => {
+    const sn = String(rawCode || '').trim().toLowerCase();
+    if (!sn) return { product: null, serial: '' };
+
+    for (const p of scopedProducts) {
+      if (Array.isArray(p.serialNumbers)) {
+        const hit = p.serialNumbers.find(
+          (s) => String(s || '').trim().toLowerCase() === sn
+        );
+        if (hit) return { product: p, serial: String(hit).trim() };
+      }
+      if (String(p.serialNo || '').trim().toLowerCase() === sn) {
+        return { product: p, serial: String(p.serialNo).trim() };
+      }
+    }
+
+    // Fallback: exact barcode or QR code match
+    const codeHit = scopedProducts.find((p) => {
+      const barcode = String(p.barcode || '').trim().toLowerCase();
+      const qrCode = String(p.qrCode || '').trim().toLowerCase();
+      return (barcode && barcode === sn) || (qrCode && qrCode === sn);
+    });
+    if (codeHit) {
+      return {
+        product: codeHit,
+        serial: String(codeHit.serialNo || rawCode).trim(),
+      };
+    }
+
+    return { product: null, serial: '' };
+  };
+
+  const processScannedSerial = (rawValue, { keepFocus = true, allowSinglePartial = false } = {}) => {
+    clearScanTimer();
+    scanBurstRef.current = { count: 0, lastAt: 0 };
+
+    const cleaned = String(rawValue || '').trim();
+    setSerialSearch('');
+
+    if (!cleaned) {
+      if (keepFocus) serialInputRef.current?.focus();
+      return false;
+    }
+
+    const { product: exactProd, serial: exactSerial } = findExactSerialMatch(cleaned);
+    let target = exactProd;
+    let displaySerial = exactSerial || cleaned;
+
+    if (!target && allowSinglePartial) {
+      const needle = cleaned.toLowerCase();
+      const partials = scopedProducts.filter((p) => matchesSerialQuery(p, needle));
+      if (partials.length === 1) {
+        target = partials[0];
+        displaySerial = getMatchedSerialLabel(target, needle);
+      }
+    }
+
+    if (!target) {
+      const msg = `No product found for serial no "${cleaned}".`;
+      setScanFeedback({ type: 'error', msg });
+      showToast(msg, 'error');
+      if (keepFocus) requestAnimationFrame(() => serialInputRef.current?.focus());
+      return false;
+    }
+
+    const serialKey = displaySerial.toLowerCase();
+    const alreadyScanned = cart.some(
+      (it) =>
+        Array.isArray(it.scannedSerials) &&
+        it.scannedSerials.some((s) => String(s || '').trim().toLowerCase() === serialKey)
+    );
+    if (alreadyScanned) {
+      const msg = `Serial no "${displaySerial}" (${target.name}) is already added to the bill.`;
+      setScanFeedback({ type: 'error', msg });
+      showToast(msg, 'error');
+      if (keepFocus) requestAnimationFrame(() => serialInputRef.current?.focus());
+      return false;
+    }
+
+    if (Number(target.qty) <= 0) {
+      const msg = `${target.name} (S/N: ${displaySerial}) is out of stock.`;
+      setScanFeedback({ type: 'error', msg });
+      showToast(msg, 'error');
+      if (keepFocus) requestAnimationFrame(() => serialInputRef.current?.focus());
+      return false;
+    }
+
+    const existingLine = cart.find((it) => it.productId === target.id);
+    if (existingLine && existingLine.qty >= Number(target.qty)) {
+      const msg = `Only ${target.qty} ${target.unit} of ${target.name} available in stock.`;
+      setScanFeedback({ type: 'error', msg });
+      showToast(msg, 'error');
+      if (keepFocus) requestAnimationFrame(() => serialInputRef.current?.focus());
+      return false;
+    }
+
+    setCart((prev) => {
+      const existing = prev.find((it) => it.productId === target.id);
+      if (existing) {
+        if (existing.qty >= Number(target.qty)) return prev;
+        const nextSerials = Array.isArray(existing.scannedSerials)
+          ? [...existing.scannedSerials, displaySerial]
+          : [displaySerial];
+        return prev.map((it) =>
+          it.productId === target.id
+            ? { ...it, qty: it.qty + 1, scannedSerials: nextSerials }
+            : it
+        );
+      }
+      return [
+        ...prev,
+        {
+          productId: target.id,
+          name: target.name,
+          hsnCode: target.hsnCode || '',
+          unit: target.unit || 'Pcs',
+          maxStock: Number(target.qty),
+          purchasedPrice: Number(target.purchasedPrice || 0),
+          qty: 1,
+          rate: Number(target.sellPrice || 0),
+          discountPct: 0,
+          gstPct: Number(target.gstPct ?? 18),
+          scannedSerials: [displaySerial],
+        },
+      ];
+    });
+
+    const msg = `Added ${target.name} (S/N: ${displaySerial}) to bill.`;
+    setScanFeedback({ type: 'success', msg });
+    showToast(msg, 'success');
+    if (keepFocus) requestAnimationFrame(() => serialInputRef.current?.focus());
+    return true;
+  };
+
+  const handleToggleSerialScan = () => {
+    if (isScanningSerial) {
+      clearScanTimer();
+      scanBurstRef.current = { count: 0, lastAt: 0 };
+      setIsScanningSerial(false);
+      serialInputRef.current?.blur();
+      return;
+    }
+
+    scanBurstRef.current = { count: 0, lastAt: 0 };
+    setIsScanningSerial(true);
+
+    if (serialSearch.trim()) {
+      const matched = processScannedSerial(serialSearch, {
+        keepFocus: true,
+        allowSinglePartial: true,
+      });
+      if (matched) return;
+    }
+
+    setScanFeedback({
+      type: 'info',
+      msg: 'Serial scanning active — scan each serial number to add products automatically.',
+    });
+    requestAnimationFrame(() => serialInputRef.current?.focus());
+  };
+
+  const handleSerialInputChange = (e) => {
+    const val = e.target.value;
+    setSerialSearch(val);
+
+    if (!isScanningSerial || !val.trim()) {
+      clearScanTimer();
+      return;
+    }
+
+    const now = Date.now();
+    const prevBurst = scanBurstRef.current;
+    if (now - prevBurst.lastAt < 80) {
+      scanBurstRef.current = { count: prevBurst.count + 1, lastAt: now };
+    } else {
+      scanBurstRef.current = { count: 1, lastAt: now };
+    }
+
+    clearScanTimer();
+    const { product: exactProd } = findExactSerialMatch(val);
+    if (exactProd) {
+      // Short debounce so a shorter serial prefix never fires prematurely
+      scanIdleTimerRef.current = setTimeout(() => {
+        processScannedSerial(val, { keepFocus: true });
+      }, 220);
+      return;
+    }
+
+    // Hardware barcode scanner burst detection (even without Enter suffix)
+    if (scanBurstRef.current.count >= 4 && val.trim().length >= 4) {
+      scanIdleTimerRef.current = setTimeout(() => {
+        processScannedSerial(val, { keepFocus: true });
+      }, 280);
+    }
+  };
+
+  const handleSerialSearchKeyDown = (e) => {
+    if (e.key !== 'Enter' && !(e.key === 'Tab' && isScanningSerial && serialSearch.trim())) {
+      return;
+    }
+    if (e.key === 'Enter') e.preventDefault();
+    const raw = serialSearch.trim();
+    if (!raw) return;
+    processScannedSerial(raw, {
+      keepFocus: isScanningSerial,
+      allowSinglePartial: true,
+    });
+  };
+
+  const handleSerialPaste = (e) => {
+    if (!isScanningSerial) return;
+    const pasted = e.clipboardData?.getData('text') || '';
+    if (!pasted.trim()) return;
+    e.preventDefault();
+    processScannedSerial(pasted, { keepFocus: true });
+  };
+
+  const handleCameraSerialScan = (code) => {
+    setShowCameraScanner(false);
+    const cleaned = String(code || '').trim();
+    if (!cleaned) return;
+    processScannedSerial(cleaned, { keepFocus: false });
+  };
+
+  const removeScannedSerialFromCart = (productId, serialToRemove) => {
+    setCart((prev) =>
+      prev
+        .map((it) => {
+          if (it.productId !== productId) return it;
+          const nextSerials = (it.scannedSerials || []).filter((s) => s !== serialToRemove);
+          const nextQty = it.qty - 1;
+          if (nextQty <= 0) return null;
+          return { ...it, qty: nextQty, scannedSerials: nextSerials };
+        })
+        .filter(Boolean)
+    );
   };
 
   const formatCustomerAddress = (cust) => {
@@ -401,6 +637,7 @@ export default function NewBill() {
           rate: Number(prod.sellPrice || 0),
           discountPct: 0,
           gstPct: Number(prod.gstPct ?? 18),
+          scannedSerials: [],
         },
       ];
     });
@@ -504,7 +741,11 @@ export default function NewBill() {
   };
 
   const handleClearBill = () => {
+    clearScanTimer();
     setCart([]);
+    setSerialSearch('');
+    setIsScanningSerial(false);
+    setScanFeedback({ type: '', msg: '' });
     setCustomerId('');
     setCustomerName('Walk-in Customer');
     setCustomerPhone('');
@@ -626,7 +867,11 @@ export default function NewBill() {
       '--------------------------------------------------',
       ...(bill.items || []).map(
         (it) =>
-          `${it.name} | ${it.qty} ${it.unit} x ${it.rate} | Disc ${it.discountPct}% | GST ${it.effGstPct ?? it.gstPct}% = Rs.${it.totalAmount.toFixed(2)}`
+          `${it.name}${
+            Array.isArray(it.scannedSerials) && it.scannedSerials.length > 0
+              ? ` [S/N: ${it.scannedSerials.join(', ')}]`
+              : ''
+          } | ${it.qty} ${it.unit} x ${it.rate} | Disc ${it.discountPct}% | GST ${it.effGstPct ?? it.gstPct}% = Rs.${it.totalAmount.toFixed(2)}`
       ),
       '--------------------------------------------------',
       `Taxable Subtotal: Rs.${bill.subtotal.toFixed(2)}`,
@@ -721,29 +966,103 @@ export default function NewBill() {
                 )}
               </div>
 
-              <div className="sb-search-wrap sb-serial-search-wrap">
-                <ScanBarcode size={15} className="sb-search-icon" />
-                <input
-                  type="text"
-                  className="sb-search-input sb-search-input-clearable"
-                  placeholder="Search by Serial No..."
-                  value={serialSearch}
-                  onChange={(e) => setSerialSearch(e.target.value)}
-                  onKeyDown={handleSerialSearchKeyDown}
-                  aria-label="Search products by serial number"
-                />
-                {serialSearch && (
+              <div className="sb-serial-scan-group">
+                <div className="sb-search-wrap sb-serial-search-wrap">
+                  <ScanBarcode size={15} className="sb-search-icon" />
+                  <input
+                    ref={serialInputRef}
+                    type="text"
+                    className={`sb-search-input sb-search-input-clearable${
+                      isScanningSerial ? ' is-scanning' : ''
+                    }`}
+                    placeholder={
+                      isScanningSerial
+                        ? 'Scan serial number to auto-add...'
+                        : 'Scan / Enter Serial No...'
+                    }
+                    value={serialSearch}
+                    onChange={handleSerialInputChange}
+                    onKeyDown={handleSerialSearchKeyDown}
+                    onPaste={handleSerialPaste}
+                    onBlur={() => {
+                      clearScanTimer();
+                      setIsScanningSerial(false);
+                    }}
+                    aria-label="Scan product serial number"
+                  />
+                  {serialSearch && (
+                    <button
+                      type="button"
+                      className="sb-search-clear"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => {
+                        clearScanTimer();
+                        setSerialSearch('');
+                      }}
+                      aria-label="Clear serial number"
+                    >
+                      <X size={13} />
+                    </button>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  className={`sb-serial-scan-btn${isScanningSerial ? ' is-active' : ''}`}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={handleToggleSerialScan}
+                  title={
+                    isScanningSerial
+                      ? 'Stop serial number scanning'
+                      : 'Click to scan serial numbers and add products automatically'
+                  }
+                >
+                  <ScanBarcode size={14} />
+                  <span>{isScanningSerial ? 'Stop' : 'Scan'}</span>
+                </button>
+                <button
+                  type="button"
+                  className="sb-serial-cam-btn"
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => {
+                    clearScanTimer();
+                    setIsScanningSerial(false);
+                    setShowCameraScanner(true);
+                  }}
+                  title="Scan serial number with camera"
+                  aria-label="Scan serial number with camera"
+                >
+                  <Camera size={14} />
+                </button>
+              </div>
+            </div>
+
+            {(isScanningSerial || scanFeedback.msg) && (
+              <div
+                className={`sb-serial-scan-status${
+                  scanFeedback.type === 'error'
+                    ? ' is-error'
+                    : scanFeedback.type === 'success'
+                    ? ' is-success'
+                    : ' is-active'
+                }`}
+              >
+                <ScanBarcode size={13} />
+                <span>
+                  {scanFeedback.msg ||
+                    'Serial scanning active — scan each serial number to add products automatically.'}
+                </span>
+                {!isScanningSerial && scanFeedback.msg && (
                   <button
                     type="button"
-                    className="sb-search-clear"
-                    onClick={() => setSerialSearch('')}
-                    aria-label="Clear serial number search"
+                    className="sb-serial-status-dismiss"
+                    onClick={() => setScanFeedback({ type: '', msg: '' })}
+                    aria-label="Dismiss scan status"
                   >
-                    <X size={13} />
+                    <X size={12} />
                   </button>
                 )}
               </div>
-            </div>
+            )}
 
             {filteredProducts.length === 0 ? (
               <div className="sb-empty">
@@ -844,6 +1163,24 @@ export default function NewBill() {
                           <div className="sb-cell-sub">
                             {it.productId} • HSN {it.hsnCode || '—'} • Max {it.maxStock} {it.unit}
                           </div>
+                          {Array.isArray(it.scannedSerials) && it.scannedSerials.length > 0 && (
+                            <div className="sb-cart-serials">
+                              {it.scannedSerials.map((sn) => (
+                                <span key={sn} className="sb-cart-serial-chip">
+                                  <span>S/N: {sn}</span>
+                                  <button
+                                    type="button"
+                                    className="sb-cart-serial-remove"
+                                    onClick={() => removeScannedSerialFromCart(it.productId, sn)}
+                                    title={`Remove serial ${sn}`}
+                                    aria-label={`Remove serial ${sn}`}
+                                  >
+                                    <X size={10} />
+                                  </button>
+                                </span>
+                              ))}
+                            </div>
+                          )}
                         </td>
                         <td>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
@@ -1407,7 +1744,12 @@ export default function NewBill() {
                       <tr key={it.productId}>
                         <td>
                           <div className="sb-cell-strong">{it.name}</div>
-                          <div className="sb-cell-sub">HSN: {it.hsnCode || '—'}</div>
+                          <div className="sb-cell-sub">
+                            HSN: {it.hsnCode || '—'}
+                            {Array.isArray(it.scannedSerials) && it.scannedSerials.length > 0
+                              ? ` • S/N: ${it.scannedSerials.join(', ')}`
+                              : ''}
+                          </div>
                         </td>
                         <td>{it.qty} {it.unit}</td>
                         <td className="is-num">{formatINR(it.rate)}</td>
@@ -1472,6 +1814,15 @@ export default function NewBill() {
           </div>
         </div>
       )}
+      <QrScannerModal
+        isOpen={showCameraScanner}
+        onClose={() => setShowCameraScanner(false)}
+        onScan={handleCameraSerialScan}
+        title="Scan Product Serial Number"
+        subtitle="Point your camera at the product barcode or QR serial number to add it to the bill"
+        hint="Hold the barcode or QR code inside the frame to add the product automatically."
+        successTitle="Serial Number Scanned"
+      />
     </div>
   );
 }

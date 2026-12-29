@@ -185,7 +185,15 @@ async function decodeWithBarcodeDetector(source) {
   return null;
 }
 
-export default function QrScannerModal({ isOpen, onClose, onScan }) {
+export default function QrScannerModal({
+  isOpen,
+  onClose,
+  onScan,
+  title = 'Scan Product QR Code',
+  subtitle = 'Point your camera at the product QR code to auto-fill details',
+  hint = 'Hold the product QR code inside the frame to auto-fill the form.',
+  successTitle = 'QR Code Scanned',
+}) {
   const [cameraStatus, setCameraStatus] = useState('idle'); // idle | starting | active | error
   const [cameraError, setCameraError] = useState('');
   const [detectedValue, setDetectedValue] = useState('');
@@ -328,7 +336,7 @@ export default function QrScannerModal({ isOpen, onClose, onScan }) {
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
-        aria-label="Scan Product QR Code"
+        aria-label={title}
       >
         <div className="qr-scan-header">
           <div className="qr-scan-header-left">
@@ -336,10 +344,8 @@ export default function QrScannerModal({ isOpen, onClose, onScan }) {
               <QrCode size={18} />
             </div>
             <div>
-              <h2 className="qr-scan-title">Scan Product QR Code</h2>
-              <p className="qr-scan-subtitle">
-                Point your camera at the product QR code to auto-fill details
-              </p>
+              <h2 className="qr-scan-title">{title}</h2>
+              <p className="qr-scan-subtitle">{subtitle}</p>
             </div>
           </div>
 
@@ -357,7 +363,7 @@ export default function QrScannerModal({ isOpen, onClose, onScan }) {
           {detectedValue ? (
             <div className="qr-scan-success">
               <CheckCircle2 size={36} />
-              <div className="qr-scan-success-title">QR Code Scanned</div>
+              <div className="qr-scan-success-title">{successTitle}</div>
               <div className="qr-scan-success-code">{detectedValue}</div>
             </div>
           ) : (
@@ -405,9 +411,7 @@ export default function QrScannerModal({ isOpen, onClose, onScan }) {
                   </div>
                 )}
               </div>
-              <p className="qr-scan-hint">
-                Hold the product QR code inside the frame to auto-fill the form.
-              </p>
+              <p className="qr-scan-hint">{hint}</p>
             </div>
           )}
         </div>

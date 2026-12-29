@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { sortByStockStatus } from '../../utils/statusSort';
+import { useErp } from '../../context/ErpContext';
 import {
   Package,
   Plus,
@@ -11,401 +12,58 @@ import {
   Check,
 } from 'lucide-react';
 
-const INITIAL_PRODUCTS = [
-  {
-    id: 'PRD-101',
-    name: 'Mobile Phones',
-    brand: '—',
-    itemType: 'Mobile Phones',
-    category: 'Electronics & Appliances',
-    branch: 'Main Store',
-    model: '—',
-    serial: '—',
-    batchNo: '—',
-    hsn: '—',
-    qty: 0,
-    unit: 'PCS',
-    gstPct: 0,
-    cgstPct: 0,
-    sgstPct: 0,
-    mrp: 0,
-    purchased: 0,
-    marginPct: 0,
-    marginAmt: 0,
-    sellExcl: 0,
-    discPct: 0,
-    finalIncl: 0,
-  },
-  {
-    id: 'PRD-102',
-    name: 'LED TV',
-    brand: '—',
-    itemType: 'LED TV',
-    category: 'Electronics & Appliances',
-    branch: 'Main Store',
-    model: '—',
-    serial: '—',
-    batchNo: '—',
-    hsn: '—',
-    qty: 0,
-    unit: 'PCS',
-    gstPct: 0,
-    cgstPct: 0,
-    sgstPct: 0,
-    mrp: 0,
-    purchased: 0,
-    marginPct: 0,
-    marginAmt: 0,
-    sellExcl: 0,
-    discPct: 0,
-    finalIncl: 0,
-  },
-  {
-    id: 'PRD-103',
-    name: 'Refrigerators',
-    brand: '—',
-    itemType: 'Refrigerators',
-    category: 'Electronics & Appliances',
-    branch: 'Main Store',
-    model: '—',
-    serial: '—',
-    batchNo: '—',
-    hsn: '—',
-    qty: 0,
-    unit: 'PCS',
-    gstPct: 0,
-    cgstPct: 0,
-    sgstPct: 0,
-    mrp: 0,
-    purchased: 0,
-    marginPct: 0,
-    marginAmt: 0,
-    sellExcl: 0,
-    discPct: 0,
-    finalIncl: 0,
-  },
-  {
-    id: 'PRD-104',
-    name: 'Washing Machines',
-    brand: '—',
-    itemType: 'Washing Machines',
-    category: 'Electronics & Appliances',
-    branch: 'Main Store',
-    model: '—',
-    serial: '—',
-    batchNo: '—',
-    hsn: '—',
-    qty: 0,
-    unit: 'PCS',
-    gstPct: 0,
-    cgstPct: 0,
-    sgstPct: 0,
-    mrp: 0,
-    purchased: 0,
-    marginPct: 0,
-    marginAmt: 0,
-    sellExcl: 0,
-    discPct: 0,
-    finalIncl: 0,
-  },
-  {
-    id: 'PRD-105',
-    name: 'Laptops',
-    brand: '—',
-    itemType: 'Laptops',
-    category: 'Electronics & Appliances',
-    branch: 'Main Store',
-    model: '—',
-    serial: '—',
-    batchNo: '—',
-    hsn: '—',
-    qty: 0,
-    unit: 'PCS',
-    gstPct: 0,
-    cgstPct: 0,
-    sgstPct: 0,
-    mrp: 0,
-    purchased: 0,
-    marginPct: 0,
-    marginAmt: 0,
-    sellExcl: 0,
-    discPct: 0,
-    finalIncl: 0,
-  },
-  {
-    id: 'PRD-106',
-    name: 'Mixer Grinder',
-    brand: '—',
-    itemType: 'Mixer Grinder',
-    category: 'Electronics & Appliances',
-    branch: 'Main Store',
-    model: '—',
-    serial: '—',
-    batchNo: '—',
-    hsn: '—',
-    qty: 0,
-    unit: 'PCS',
-    gstPct: 0,
-    cgstPct: 0,
-    sgstPct: 0,
-    mrp: 0,
-    purchased: 0,
-    marginPct: 0,
-    marginAmt: 0,
-    sellExcl: 0,
-    discPct: 0,
-    finalIncl: 0,
-  },
-  {
-    id: 'PRD-107',
-    name: 'Ceiling Fans',
-    brand: '—',
-    itemType: 'Ceiling Fans',
-    category: 'Electronics & Appliances',
-    branch: 'Main Store',
-    model: '—',
-    serial: '—',
-    batchNo: '—',
-    hsn: '—',
-    qty: 0,
-    unit: 'PCS',
-    gstPct: 0,
-    cgstPct: 0,
-    sgstPct: 0,
-    mrp: 0,
-    purchased: 0,
-    marginPct: 0,
-    marginAmt: 0,
-    sellExcl: 0,
-    discPct: 0,
-    finalIncl: 0,
-  },
-  {
-    id: 'PRD-108',
-    name: 'Chargers & Cables',
-    brand: '—',
-    itemType: 'Chargers & Cables',
-    category: 'Electronics & Appliances',
-    branch: 'Main Store',
-    model: '—',
-    serial: '—',
-    batchNo: '—',
-    hsn: '—',
-    qty: 0,
-    unit: 'PCS',
-    gstPct: 0,
-    cgstPct: 0,
-    sgstPct: 0,
-    mrp: 0,
-    purchased: 0,
-    marginPct: 0,
-    marginAmt: 0,
-    sellExcl: 0,
-    discPct: 0,
-    finalIncl: 0,
-  },
-  {
-    id: 'PRD-109',
-    name: 'Air Conditioners',
-    brand: '—',
-    itemType: 'Air Conditioners',
-    category: 'Electronics & Appliances',
-    branch: 'Main Store',
-    model: '—',
-    serial: '—',
-    batchNo: '—',
-    hsn: '—',
-    qty: 0,
-    unit: 'PCS',
-    gstPct: 0,
-    cgstPct: 0,
-    sgstPct: 0,
-    mrp: 0,
-    purchased: 0,
-    marginPct: 0,
-    marginAmt: 0,
-    sellExcl: 0,
-    discPct: 0,
-    finalIncl: 0,
-  },
-  {
-    id: 'PRD-110',
-    name: 'Water Purifiers',
-    brand: '—',
-    itemType: 'Water Purifiers',
-    category: 'Electronics & Appliances',
-    branch: 'Main Store',
-    model: '—',
-    serial: '—',
-    batchNo: '—',
-    hsn: '—',
-    qty: 0,
-    unit: 'PCS',
-    gstPct: 0,
-    cgstPct: 0,
-    sgstPct: 0,
-    mrp: 0,
-    purchased: 0,
-    marginPct: 0,
-    marginAmt: 0,
-    sellExcl: 0,
-    discPct: 0,
-    finalIncl: 0,
-  },
-];
-
-const INITIAL_INBOX_REQUESTS = [
-  {
-    reqId: 'REQ-1041',
-    branch: 'Main Store',
-    submittedBy: 'Rahul Menon',
-    role: 'Accountant',
-    timestamp: '2026-12-11 03:45 PM',
-    productName: 'Samsung Galaxy A55 5G',
-    brand: 'Samsung',
-    itemType: 'Mobile Phones',
-    category: 'Electronics & Appliances',
-    addingQty: 25,
-    unit: 'PCS',
-    modelSerial: 'SM-A556E',
-    batchNo: 'BAT-2612M',
-    hsn: '8517',
-    gstPct: 18,
-    cgstPct: 9,
-    sgstPct: 9,
-    mrp: 39999,
-    purchased: 31500,
-    marginPct: 4.92,
-    marginAmt: 1550,
-    sellExcl: 33050,
-    discPct: 2,
-    finalIncl: 38219,
-  },
-  {
-    reqId: 'REQ-1042',
-    branch: 'Main Store',
-    submittedBy: 'Anjali Nair',
-    role: 'Accountant',
-    timestamp: '2026-12-11 04:10 PM',
-    productName: 'LG 43" 4K Smart UHD TV',
-    brand: 'LG',
-    itemType: 'LED TV',
-    category: 'Electronics & Appliances',
-    addingQty: 8,
-    unit: 'PCS',
-    modelSerial: '43UR7500',
-    batchNo: 'BAT-2612L',
-    hsn: '8528',
-    gstPct: 18,
-    cgstPct: 9,
-    sgstPct: 9,
-    mrp: 34990,
-    purchased: 26000,
-    marginPct: 7.56,
-    marginAmt: 1966,
-    sellExcl: 27966,
-    discPct: 0,
-    finalIncl: 33000,
-  },
-  {
-    reqId: 'REQ-1043',
-    branch: 'Main Store',
-    submittedBy: 'Fathima Beevi',
-    role: 'Accountant',
-    timestamp: '2026-12-12 10:15 AM',
-    productName: 'Dell Inspiron 15 3530 Laptop',
-    brand: 'Dell',
-    itemType: 'Laptops',
-    category: 'Electronics & Appliances',
-    addingQty: 12,
-    unit: 'PCS',
-    modelSerial: 'INSP-3530-I5',
-    batchNo: 'BAT-2612D',
-    hsn: '8471',
-    gstPct: 18,
-    cgstPct: 9,
-    sgstPct: 9,
-    mrp: 58990,
-    purchased: 46500,
-    marginPct: 7.53,
-    marginAmt: 3500,
-    sellExcl: 50000,
-    discPct: 0,
-    finalIncl: 59000,
-  },
-  {
-    reqId: 'REQ-1044',
-    branch: 'Main Store',
-    submittedBy: 'Deepak Menon',
-    role: 'Accountant',
-    timestamp: '2026-12-12 11:30 AM',
-    productName: 'Bosch 7kg Front Load Washing Machine',
-    brand: 'Bosch',
-    itemType: 'Washing Machines',
-    category: 'Electronics & Appliances',
-    addingQty: 6,
-    unit: 'PCS',
-    modelSerial: 'WAJ2426WIN',
-    batchNo: 'BAT-2612B',
-    hsn: '8450',
-    gstPct: 18,
-    cgstPct: 9,
-    sgstPct: 9,
-    mrp: 34490,
-    purchased: 25800,
-    marginPct: 8.53,
-    marginAmt: 2200,
-    sellExcl: 28000,
-    discPct: 0,
-    finalIncl: 33040,
-  },
-];
-
 const fmtMoney = (val) =>
   `₹ ${Number(val || 0).toLocaleString('en-IN', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`;
 
+function getStockStatus(item) {
+  const qty = Number(item?.qty ?? 0);
+  const threshold = Number(item?.lowStockThreshold ?? 0);
+  if (qty <= 0) return 'Out of Stock';
+  if (qty <= threshold) return 'Low Stock';
+  return 'In Stock';
+}
+
 export default function ProductMaster() {
   const navigate = useNavigate();
-  const [products, setProducts] = useState(INITIAL_PRODUCTS);
-  const [inboxRequests, setInboxRequests] = useState(INITIAL_INBOX_REQUESTS);
+  const {
+    products,
+    filterByBranch,
+    stockInboxRequests,
+    acceptStockInboxRequest,
+    updateStockInboxRequest,
+  } = useErp();
+
   const [showInboxModal, setShowInboxModal] = useState(false);
   const [editingReqId, setEditingReqId] = useState(null);
   const [editDraft, setEditDraft] = useState({ addingQty: '', sellExcl: '', mrp: '' });
   const [barcodeModalItem, setBarcodeModalItem] = useState(null);
+  const [notice, setNotice] = useState('');
 
-  const sortedProducts = useMemo(() => sortByStockStatus(products), [products]);
+  const scopedProducts = useMemo(
+    () => filterByBranch(products),
+    [products, filterByBranch]
+  );
+
+  const sortedProducts = useMemo(
+    () => sortByStockStatus(scopedProducts),
+    [scopedProducts]
+  );
+
+  const inboxList = Array.isArray(stockInboxRequests) ? stockInboxRequests : [];
 
   const handleAcceptRequest = (req) => {
-    const newSku = {
-      id: `PRD-${101 + products.length}`,
-      name: req.productName,
-      brand: req.brand,
-      itemType: req.itemType,
-      category: req.category,
-      branch: req.branch,
-      model: req.modelSerial,
-      serial: '—',
-      batchNo: req.batchNo,
-      hsn: req.hsn,
-      qty: req.addingQty,
-      unit: req.unit,
-      gstPct: req.gstPct,
-      cgstPct: req.cgstPct,
-      sgstPct: req.sgstPct,
-      mrp: req.mrp,
-      purchased: req.purchased,
-      marginPct: req.marginPct,
-      marginAmt: req.marginAmt,
-      sellExcl: req.sellExcl,
-      discPct: req.discPct,
-      finalIncl: req.finalIncl,
-    };
-
-    setProducts((prev) => [newSku, ...prev]);
-    setInboxRequests((prev) => prev.filter((item) => item.reqId !== req.reqId));
+    const res = acceptStockInboxRequest(req.reqId);
+    if (res) {
+      setNotice(
+        res.mode === 'updated'
+          ? `Added +${res.qty} units to existing product "${res.name}" — synced across inventory.`
+          : `Added new product "${res.name}" (+${res.qty} units) — synced across inventory.`
+      );
+      setTimeout(() => setNotice(''), 4000);
+    }
   };
 
   const startEditRequest = (req) => {
@@ -418,34 +76,41 @@ export default function ProductMaster() {
   };
 
   const saveEditRequest = (reqId) => {
-    setInboxRequests((prev) =>
-      prev.map((item) => {
-        if (item.reqId !== reqId) return item;
-        const qty = Number(editDraft.addingQty) || item.addingQty;
-        const sell = Number(editDraft.sellExcl) || item.sellExcl;
-        const mrp = Number(editDraft.mrp) || item.mrp;
-        const marginAmt = sell - item.purchased;
-        const marginPct =
-          item.purchased > 0
-            ? Number(((marginAmt / item.purchased) * 100).toFixed(2))
-            : 0;
-        const finalIncl = Number((sell * (1 + item.gstPct / 100)).toFixed(2));
-        return {
-          ...item,
-          addingQty: qty,
-          sellExcl: sell,
-          mrp,
-          marginAmt,
-          marginPct,
-          finalIncl,
-        };
-      })
-    );
+    updateStockInboxRequest(reqId, editDraft);
     setEditingReqId(null);
   };
 
   return (
     <div className="pd-page">
+      {notice && (
+        <div
+          className="alert-banner"
+          role="status"
+          style={{
+            marginBottom: '10px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
+        >
+          <span>{notice}</span>
+          <button
+            type="button"
+            onClick={() => setNotice('')}
+            style={{
+              background: 'transparent',
+              border: 'none',
+              cursor: 'pointer',
+              color: 'inherit',
+              display: 'inline-flex',
+            }}
+            aria-label="Dismiss notice"
+          >
+            <X size={14} />
+          </button>
+        </div>
+      )}
+
       <div className="pd-card">
         {/* Card Top Header */}
         <div className="pd-header">
@@ -455,7 +120,7 @@ export default function ProductMaster() {
           </div>
 
           <div className="pd-header-actions">
-            <span className="pd-count-pill">{products.length} Items</span>
+            <span className="pd-count-pill">{sortedProducts.length} Items</span>
 
             <button
               type="button"
@@ -464,8 +129,8 @@ export default function ProductMaster() {
             >
               <Inbox size={15} />
               <span>Stock Inbox</span>
-              {inboxRequests.length > 0 && (
-                <span className="pd-inbox-badge">{inboxRequests.length}</span>
+              {inboxList.length > 0 && (
+                <span className="pd-inbox-badge">{inboxList.length}</span>
               )}
             </button>
 
@@ -488,7 +153,6 @@ export default function ProductMaster() {
                 <th>Product &amp; Brand</th>
                 <th>Product Type / Item</th>
                 <th>Model / Serial</th>
-                <th>Batch No</th>
                 <th>HSN</th>
                 <th>Qty &amp; Unit</th>
                 <th>GST</th>
@@ -500,83 +164,101 @@ export default function ProductMaster() {
                 <th>Final (w/ Tax)</th>
                 <th>Status</th>
                 <th>Barcode</th>
+                <th>Action</th>
               </tr>
             </thead>
             <tbody>
               {sortedProducts.map((item) => {
-                const inStock = item.qty > 0;
+                const qty = Number(item.qty ?? 0);
+                const status = getStockStatus(item);
+                const gstPct = Number(item.gstPct ?? 0);
+                const cgstPct = gstPct / 2;
+                const sgstPct = gstPct / 2;
+                const purchased = Number(item.purchasedPrice ?? 0);
+                const sellExcl = Number(item.sellPrice ?? 0);
+                const marginAmt = sellExcl - purchased;
+                const marginPct = purchased > 0 ? (marginAmt / purchased) * 100 : 0;
+                const finalIncl = sellExcl * (1 + gstPct / 100);
+                const serialCount = Array.isArray(item.serialNumbers)
+                  ? item.serialNumbers.length
+                  : 0;
+                const serialLabel = item.serialNo
+                  ? serialCount > 1
+                    ? `${item.serialNo} (+${serialCount - 1})`
+                    : item.serialNo
+                  : '—';
+                const statusClass =
+                  status === 'In Stock'
+                    ? 'pd-status-instock'
+                    : status === 'Low Stock'
+                    ? 'pos-badge badge-amber'
+                    : 'pd-status-outstock';
+
                 return (
                   <tr key={item.id}>
                     {/* Product & Brand */}
                     <td>
                       <div className="pd-prod-link">{item.name}</div>
                       <div className="pd-sub-muted">
-                        {item.brand} • {item.id}
+                        {item.brand || '—'} • {item.id}
                       </div>
                     </td>
 
                     {/* Product Type / Item */}
                     <td>
-                      <div className="pd-item-bold">{item.itemType}</div>
-                      <div className="pd-sub-muted">{item.category}</div>
+                      <div className="pd-item-bold">
+                        {item.itemType || item.category || '—'}
+                      </div>
+                      <div className="pd-sub-muted">{item.category || '—'}</div>
                     </td>
 
                     {/* Model / Serial */}
                     <td>
-                      <div>{item.model}</div>
-                      <div className="pd-sub-muted">{item.serial}</div>
+                      <div>{item.modelNo || '—'}</div>
+                      <div className="pd-sub-muted">{serialLabel}</div>
                     </td>
 
-                    {/* Batch No */}
-                    <td className="pd-nowrap">{item.batchNo}</td>
-
                     {/* HSN */}
-                    <td className="pd-nowrap">{item.hsn}</td>
+                    <td className="pd-nowrap">{item.hsnCode || '—'}</td>
 
                     {/* Qty & Unit */}
-                    <td className="pd-bold pd-nowrap">
-                      {item.qty} {item.unit}
+                    <td className="pd-bold pd-nowrap tabular-nums">
+                      {qty} {item.unit || 'Pcs'}
                     </td>
 
                     {/* GST Pill */}
                     <td className="pd-nowrap">
                       <span className="pd-gst-pill">
-                        {item.gstPct}% ({item.cgstPct}/{item.sgstPct})
+                        {gstPct}% ({cgstPct}/{sgstPct})
                       </span>
                     </td>
 
                     {/* MRP */}
-                    <td className="pd-nowrap">{fmtMoney(item.mrp)}</td>
+                    <td className="pd-nowrap tabular-nums">{fmtMoney(item.mrp)}</td>
 
                     {/* Purchased */}
-                    <td className="pd-nowrap">{fmtMoney(item.purchased)}</td>
+                    <td className="pd-nowrap tabular-nums">{fmtMoney(purchased)}</td>
 
                     {/* Margin */}
-                    <td className="pd-nowrap">
-                      <div className="pd-margin-pct">
-                        {Number(item.marginPct).toFixed(2)}%
-                      </div>
-                      <div className="pd-sub-muted">({fmtMoney(item.marginAmt)})</div>
+                    <td className="pd-nowrap tabular-nums">
+                      <div className="pd-margin-pct">{marginPct.toFixed(2)}%</div>
+                      <div className="pd-sub-muted">({fmtMoney(marginAmt)})</div>
                     </td>
 
                     {/* Sell (w/o GST) */}
-                    <td className="pd-nowrap">{fmtMoney(item.sellExcl)}</td>
+                    <td className="pd-nowrap tabular-nums">{fmtMoney(sellExcl)}</td>
 
                     {/* Disc % */}
-                    <td className="pd-nowrap">{item.discPct}%</td>
+                    <td className="pd-nowrap tabular-nums">{item.discountPct ?? 0}%</td>
 
                     {/* Final (w/ Tax) */}
-                    <td className="pd-bold pd-nowrap">{fmtMoney(item.finalIncl)}</td>
+                    <td className="pd-bold pd-nowrap tabular-nums">
+                      {fmtMoney(finalIncl)}
+                    </td>
 
                     {/* Status */}
                     <td className="pd-nowrap">
-                      <span
-                        className={
-                          inStock ? 'pd-status-instock' : 'pd-status-outstock'
-                        }
-                      >
-                        {inStock ? 'In Stock' : 'Out of Stock'}
-                      </span>
+                      <span className={statusClass}>{status}</span>
                     </td>
 
                     {/* Barcode Button */}
@@ -584,10 +266,26 @@ export default function ProductMaster() {
                       <button
                         type="button"
                         className="pd-barcode-btn"
-                        title={`Barcode ${item.id}`}
+                        title={`Barcode ${item.barcode || item.id}`}
                         onClick={() => setBarcodeModalItem(item)}
                       >
                         <Barcode size={15} />
+                      </button>
+                    </td>
+
+                    {/* Direct Stock Entry Action */}
+                    <td className="pd-nowrap">
+                      <button
+                        type="button"
+                        className="pos-btn pos-btn-primary pos-btn-sm"
+                        onClick={() =>
+                          navigate('/inventory/stock-entry', {
+                            state: { openProductId: item.id },
+                          })
+                        }
+                      >
+                        <Plus size={13} />
+                        Add Stock
                       </button>
                     </td>
                   </tr>
@@ -618,7 +316,7 @@ export default function ProductMaster() {
                   <div className="si-title-row">
                     <h2 className="si-title">Stock Addition Approval Inbox</h2>
                     <span className="si-pending-pill">
-                      {inboxRequests.length} Pending
+                      {inboxList.length} Pending
                     </span>
                   </div>
                   <p className="si-subtitle">
@@ -639,12 +337,12 @@ export default function ProductMaster() {
 
             {/* Request Cards List */}
             <div className="si-body">
-              {inboxRequests.length === 0 ? (
+              {inboxList.length === 0 ? (
                 <div className="si-empty">
                   All stock addition requests have been reviewed.
                 </div>
               ) : (
-                inboxRequests.map((req) => {
+                inboxList.map((req) => {
                   const isEditing = editingReqId === req.reqId;
                   return (
                     <div key={req.reqId} className="si-req-card">
@@ -703,9 +401,22 @@ export default function ProductMaster() {
                           <span className="si-cat-badge">
                             {req.itemType} • {req.category}
                           </span>
-                          <span className="si-adding-badge">
-                            Stock Adding: +{req.addingQty} {req.unit}
-                          </span>
+                          {isEditing ? (
+                            <input
+                              type="number"
+                              min="1"
+                              className="si-inline-input"
+                              style={{ width: '80px' }}
+                              value={editDraft.addingQty}
+                              onChange={(e) =>
+                                setEditDraft({ ...editDraft, addingQty: e.target.value })
+                              }
+                            />
+                          ) : (
+                            <span className="si-adding-badge">
+                              Stock Adding: +{req.addingQty} {req.unit}
+                            </span>
+                          )}
                         </div>
                       </div>
 
@@ -829,7 +540,9 @@ export default function ProductMaster() {
             <div className="pd-bc-body">
               <div className="pd-bc-name">{barcodeModalItem.name}</div>
               <div className="pd-bc-bars">||||| || |||| ||| ||||| ||||</div>
-              <div className="pd-bc-code">{barcodeModalItem.id}-890124</div>
+              <div className="pd-bc-code">
+                {barcodeModalItem.barcode || barcodeModalItem.id}
+              </div>
               <div className="pd-bc-mrp">
                 MRP: {fmtMoney(barcodeModalItem.mrp)}
               </div>

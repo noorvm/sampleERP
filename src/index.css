@@ -1119,6 +1119,65 @@ body {
   color: #0f172a;
 }
 
+.pe-tax-footer.is-stacked {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 10px 12px;
+}
+
+.pe-tax-summary-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+}
+
+.pe-tax-summary-items {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  flex: 1;
+  min-width: 0;
+}
+
+.pe-tax-row-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 96px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.pe-tax-row-tag.is-total {
+  background: #e0edff;
+  color: #1d64b8;
+}
+
+.pe-tax-summary-divider {
+  height: 1px;
+  background: #e2e8f0;
+  width: 100%;
+}
+
+.pe-tax-summary-row.is-total strong {
+  color: #0f172a;
+}
+
+.pe-tax-summary-row.is-total .pe-final-price strong {
+  color: #1d64b8;
+}
+
 .pe-divider {
   color: #cbd5e1;
 }
@@ -1614,13 +1673,157 @@ body {
 
 .sb-pos-search-row {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.3fr);
   gap: 8px;
 }
 
 .sb-pos-search-row .sb-search-wrap {
   max-width: 100%;
   min-width: 0;
+}
+
+.sb-serial-scan-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.sb-serial-search-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.sb-search-input.is-scanning {
+  border-color: #1d64b8;
+  background: #eff6ff;
+  box-shadow: 0 0 0 3px rgba(29, 100, 184, 0.16);
+}
+
+.sb-serial-scan-btn,
+.sb-serial-cam-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 36px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  background: #f8fafc;
+  color: #1e293b;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+
+.sb-serial-scan-btn {
+  padding: 0 11px;
+}
+
+.sb-serial-cam-btn {
+  width: 36px;
+  padding: 0;
+}
+
+.sb-serial-scan-btn:hover,
+.sb-serial-cam-btn:hover {
+  border-color: #1d64b8;
+  background: #eff6ff;
+  color: #1d64b8;
+}
+
+.sb-serial-scan-btn.is-active {
+  border-color: #1d64b8;
+  background: #1d64b8;
+  color: #ffffff;
+}
+
+.sb-serial-scan-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.sb-serial-scan-status.is-active {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1d4ed8;
+}
+
+.sb-serial-scan-status.is-success {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #15803d;
+}
+
+.sb-serial-scan-status.is-error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+}
+
+.sb-serial-status-dismiss {
+  margin-left: auto;
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  padding: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  opacity: 0.75;
+}
+
+.sb-serial-status-dismiss:hover {
+  opacity: 1;
+}
+
+.sb-cart-serials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.sb-cart-serial-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1d4ed8;
+  font-size: 10.5px;
+  font-weight: 600;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.sb-cart-serial-remove {
+  border: none;
+  background: transparent;
+  color: #1d4ed8;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+.sb-cart-serial-remove:hover {
+  opacity: 1;
+  color: #b91c1c;
 }
 
 .sb-search-input-clearable {
@@ -1738,7 +1941,8 @@ body {
 }
 
 .sb-pos-products-card > .sb-card-head,
-.sb-pos-products-card > .sb-pos-search-row {
+.sb-pos-products-card > .sb-pos-search-row,
+.sb-pos-products-card > .sb-serial-scan-status {
   flex-shrink: 0;
 }
 

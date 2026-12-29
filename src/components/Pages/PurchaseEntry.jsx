@@ -313,13 +313,31 @@ export default function PurchaseEntry() {
     e.currentTarget.blur();
   };
 
-  // Bottom bar unit summary
-  const costNum = parseFloat(form.landingCost) || 0;
-  const discNum = parseFloat(form.discountPct) || 0;
+  // Bottom bar per-unit & quantity-multiplied summary (4-decimal precision)
+  const rawCost = parseFloat(form.landingCost);
+  const costNum = Number.isFinite(rawCost) && rawCost > 0 ? rawCost : 0;
+  const rawDisc = parseFloat(form.discountPct);
+  const discNum = Number.isFinite(rawDisc) ? rawDisc : 0;
+  const rawMarginPct = parseFloat(form.marginPct);
+  const marginPctNum = Number.isFinite(rawMarginPct) ? rawMarginPct : 0;
+  const rawMarginAmt = parseFloat(form.marginAmount);
+  const marginAmtUnit =
+    costNum > 0
+      ? Number.isFinite(rawMarginAmt)
+        ? rawMarginAmt
+        : (costNum * marginPctNum) / 100
+      : 0;
   const taxableUnit = costNum * (1 - discNum / 100);
   const cgstAmt = (taxableUnit * cgst) / 100;
   const sgstAmt = (taxableUnit * sgst) / 100;
   const finalUnitPrice = taxableUnit + cgstAmt + sgstAmt;
+
+  const totalMultiplier = qtyCount > 0 ? qtyCount : 0;
+  const totalPurchaseCost = costNum * totalMultiplier;
+  const totalTaxable = taxableUnit * totalMultiplier;
+  const totalMargin = marginAmtUnit * totalMultiplier;
+  const totalGst = (cgstAmt + sgstAmt) * totalMultiplier;
+  const grandTotal = finalUnitPrice * totalMultiplier;
 
   const showToast = (msg, type = '') => {
     setToast({ msg, type });
@@ -651,6 +669,8 @@ export default function PurchaseEntry() {
       purchasedPrice: parseFloat(form.landingCost) || 0,
       sellPrice: parseFloat(form.gstExclusiveRate) || 0,
       mrp: parseFloat(form.mrp) || parseFloat(form.gstInclusiveRate) || 0,
+      discountPct: parseFloat(form.discountPct) || 0,
+      warrantyPeriod: form.warrantyPeriod.trim(),
       barcode: form.qrCode.trim() || undefined,
       qrCode: form.qrCode.trim() || undefined,
       vendorName: form.vendor,
@@ -1157,9 +1177,9 @@ export default function PurchaseEntry() {
         <div className="pe-tax-panel">
           <div className="pe-tax-top">
             <span className="pe-tax-heading">
-              PRODUCT TAX &amp; PRICING CONFIGURATION (4-DECIMAL PRECISION)
+              PRODUCT TAX &amp; PRICING CONFIGURATION (4-DECIMAL PRECISION • PER UNIT)
             </span>
-            <span className="pe-tax-badge">GST Only • Bidirectional Math</span>
+            <span className="pe-tax-badge">Per Unit • GST Only • Bidirectional Math</span>
           </div>
 
           <div className="pe-row-3">
@@ -1214,7 +1234,9 @@ export default function PurchaseEntry() {
 
           <div className="pe-row-3">
             <div className="pe-col">
-              <label className="pe-field-label">Purchased Amount / Landing Cost (₹) *</label>
+              <label className="pe-field-label">
+                Purchased Amount / Landing Cost (₹ / Unit) *
+              </label>
               <input
                 type="number"
                 step="any"
@@ -1242,7 +1264,7 @@ export default function PurchaseEntry() {
             </div>
 
             <div className="pe-col">
-              <label className="pe-field-label">Margin Amount (₹)</label>
+              <label className="pe-field-label">Margin Amount (₹ / Unit)</label>
               <input
                 type="number"
                 step="any"
@@ -1258,7 +1280,7 @@ export default function PurchaseEntry() {
 
           <div className="pe-row-3">
             <div className="pe-col">
-              <label className="pe-field-label">GST Exclusive Rate (₹) *</label>
+              <label className="pe-field-label">GST Exclusive Rate (₹ / Unit) *</label>
               <input
                 type="number"
                 step="any"
@@ -1272,7 +1294,7 @@ export default function PurchaseEntry() {
             </div>
 
             <div className="pe-col">
-              <label className="pe-field-label">GST Inclusive Rate (₹)</label>
+              <label className="pe-field-label">GST Inclusive Rate (₹ / Unit)</label>
               <input
                 type="number"
                 step="any"
@@ -1286,7 +1308,7 @@ export default function PurchaseEntry() {
             </div>
 
             <div className="pe-col">
-              <label className="pe-field-label">M.R.P (₹) *</label>
+              <label className="pe-field-label">M.R.P (₹ / Unit) *</label>
               <input
                 type="number"
                 step="any"
@@ -1300,22 +1322,60 @@ export default function PurchaseEntry() {
             </div>
           </div>
 
-          <div className="pe-tax-footer">
-            <span>
-              Taxable (after {discNum}% disc): <strong>₹{fmt4(taxableUnit)}</strong>
-            </span>
-            <span className="pe-divider">|</span>
-            <span>
-              CGST ({cgst}%): <strong>₹{fmt4(cgstAmt)}</strong>
-            </span>
-            <span className="pe-divider">|</span>
-            <span>
-              SGST ({sgst}%): <strong>₹{fmt4(sgstAmt)}</strong>
-            </span>
-            <span className="pe-divider">|</span>
-            <span className="pe-final-price">
-              Final Unit Price (incl. Tax): <strong>₹{fmt4(finalUnitPrice)}</strong>
-            </span>
+          <div className="pe-tax-footer is-stacked">
+            <div className="pe-tax-summary-row tabular-nums">
+              <span className="pe-tax-row-tag">Per Unit</span>
+              <div className="pe-tax-summary-items">
+                <span>
+                  Taxable (after {discNum}% disc): <strong>₹{fmt4(taxableUnit)}</strong>
+                </span>
+                <span className="pe-divider">|</span>
+                <span>
+                  Margin ({marginPctNum}%): <strong>₹{fmt4(marginAmtUnit)}</strong>
+                </span>
+                <span className="pe-divider">|</span>
+                <span>
+                  CGST ({cgst}%): <strong>₹{fmt4(cgstAmt)}</strong>
+                </span>
+                <span className="pe-divider">|</span>
+                <span>
+                  SGST ({sgst}%): <strong>₹{fmt4(sgstAmt)}</strong>
+                </span>
+                <span className="pe-divider">|</span>
+                <span className="pe-final-price">
+                  Final Unit Price (incl. Tax): <strong>₹{fmt4(finalUnitPrice)}</strong>
+                </span>
+              </div>
+            </div>
+
+            <div className="pe-tax-summary-divider" />
+
+            <div className="pe-tax-summary-row is-total tabular-nums">
+              <span className="pe-tax-row-tag is-total">
+                Total ({totalMultiplier} {totalMultiplier === 1 ? 'Unit' : 'Units'})
+              </span>
+              <div className="pe-tax-summary-items">
+                <span>
+                  Total Purchase Cost: <strong>₹{fmt4(totalPurchaseCost)}</strong>
+                </span>
+                <span className="pe-divider">|</span>
+                <span>
+                  Total Taxable: <strong>₹{fmt4(totalTaxable)}</strong>
+                </span>
+                <span className="pe-divider">|</span>
+                <span>
+                  Total Margin: <strong>₹{fmt4(totalMargin)}</strong>
+                </span>
+                <span className="pe-divider">|</span>
+                <span>
+                  Total GST (CGST + SGST): <strong>₹{fmt4(totalGst)}</strong>
+                </span>
+                <span className="pe-divider">|</span>
+                <span className="pe-final-price">
+                  Grand Total (incl. Tax): <strong>₹{fmt4(grandTotal)}</strong>
+                </span>
+              </div>
+            </div>
           </div>
         </div>
 

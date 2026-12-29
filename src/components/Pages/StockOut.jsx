@@ -13,10 +13,16 @@ export default function StockOut() {
 
   const handleStockOut = (e) => {
     e.preventDefault();
-    if (!selectedId || Number(qty) <= 0) return;
-    adjustProductStock(selectedId, -Number(qty));
+    const outQty = Number(qty);
+    if (!selectedId || !Number.isFinite(outQty) || outQty <= 0) return;
     const item = products.find((p) => p.id === selectedId);
-    setNotice(`Dispatched -${qty} units from ${item?.name || selectedId}.`);
+    const available = Number(item?.qty ?? 0);
+    if (outQty > available) {
+      setNotice(`Cannot dispatch ${outQty} units — only ${available} ${item?.unit || 'Pcs'} available in stock.`);
+      return;
+    }
+    adjustProductStock(selectedId, -outQty);
+    setNotice(`Dispatched -${outQty} ${item?.unit || 'Pcs'} from ${item?.name || selectedId}.`);
   };
 
   return (

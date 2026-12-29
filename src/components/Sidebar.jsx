@@ -96,6 +96,7 @@ export default function Sidebar({ mobileOpen = false, onClose }) {
     const isActive =
       (item.path && location.pathname === item.path) ||
       isSalesBillingActive ||
+      (item.id === 'Transaction' && location.pathname.startsWith('/transactions')) ||
       (item.id === 'customer-management' && location.pathname.startsWith('/customers/')) ||
       isChildActive;
     const isOpen = hasChildren && openMenuId === item.id;
