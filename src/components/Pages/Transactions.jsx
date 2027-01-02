@@ -1,12 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Banknote,
-  CheckCircle2,
   Eye,
   Landmark,
-  Receipt,
   Search,
-  Smartphone,
   X,
 } from 'lucide-react';
 import { formatINR, useErp } from '../../context/ErpContext';
@@ -16,13 +13,6 @@ import TransactionBillPreviewModal from '../common/TransactionBillPreviewModal';
 import './Transactions.css';
 
 const MODE_META = {
-  UPI: {
-    key: 'UPI',
-    title: 'UPI Payments',
-    subtitle: 'UPI / QR sales bills received',
-    icon: Smartphone,
-    toneClass: 'is-upi',
-  },
   Cash: {
     key: 'Cash',
     title: 'Cash Payments',
@@ -33,7 +23,7 @@ const MODE_META = {
   Bank: {
     key: 'Bank',
     title: 'Bank Payments',
-    subtitle: 'Bank Transfer, Card & Cheque sales bills received',
+    subtitle: 'Bank Transfer, UPI, Card & Cheque sales bills received',
     icon: Landmark,
     toneClass: 'is-bank',
   },
@@ -55,18 +45,14 @@ function categorizePaymentMode(bill) {
   if (mode === 'credit' && paid <= 0) return null;
   if (String(bill?.status || '').toLowerCase() === 'unpaid' && paid <= 0) return null;
 
-  if (
-    mode.includes('upi') ||
-    mode.includes('gpay') ||
-    mode.includes('phonepe') ||
-    mode.includes('paytm')
-  ) {
-    return 'UPI';
-  }
   if (mode.includes('cash') || mode.includes('cod')) {
     return 'Cash';
   }
   if (
+    mode.includes('upi') ||
+    mode.includes('gpay') ||
+    mode.includes('phonepe') ||
+    mode.includes('paytm') ||
     mode.includes('bank') ||
     mode.includes('card') ||
     mode.includes('cheque') ||
@@ -92,16 +78,16 @@ function formatReadableDate(dateStr) {
   });
 }
 
-export default function Transactions({ mode = 'UPI' }) {
+export default function Transactions({ mode = 'Cash' }) {
   const { salesBills, filterByBranch, getBranchName, companySettings } = useErp();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [viewingBill, setViewingBill] = useState(null);
 
-  const activeMeta = MODE_META[mode] || MODE_META.UPI;
+  const activeMeta = MODE_META[mode] || MODE_META.Cash;
   const ActiveIcon = activeMeta.icon;
 
-  // Clear search when switching between UPI / Cash / Bank tabs
+  // Clear search when switching between Cash / Bank tabs
   useEffect(() => {
     setSearchQuery('');
     setViewingBill(null);
@@ -151,27 +137,14 @@ export default function Transactions({ mode = 'UPI' }) {
     });
   }, [modeBills, searchQuery]);
 
-  const { totalBilled, totalReceived, totalPending } = useMemo(() => {
-    return filteredBills.reduce(
-      (acc, bill) => {
-        const billed = Number(bill.totalAmount || 0);
-        const received = getPaidAmount(bill);
-        return {
-          totalBilled: acc.totalBilled + billed,
-          totalReceived: acc.totalReceived + received,
-          totalPending: acc.totalPending + Math.max(0, billed - received),
-        };
-      },
-      { totalBilled: 0, totalReceived: 0, totalPending: 0 }
-    );
-  }, [filteredBills]);
-
-  const collectionPct =
-    totalBilled > 0 ? Math.min(100, Math.round((totalReceived / totalBilled) * 100)) : 0;
+  const totalReceived = useMemo(
+    () => filteredBills.reduce((sum, bill) => sum + getPaidAmount(bill), 0),
+    [filteredBills]
+  );
 
   return (
     <div className="txn-page">
-      {/* Separate Section Tabs (UPI / Cash / Bank) — matches Sales & Billing */}
+      {/* Separate Section Tabs (Cash / Bank) — matches Sales & Billing */}
       <TransactionTabs />
 
       {/* Compact Section Header & Search */}
@@ -193,6 +166,13 @@ export default function Transactions({ mode = 'UPI' }) {
         </div>
 
         <div className="txn-header-right">
+          <div className="txn-received-summary" aria-label="Total received amount">
+            <span className="txn-received-summary-label">Total Received</span>
+            <span className="txn-received-summary-value tabular-nums">
+              {formatINR(totalReceived)}
+            </span>
+          </div>
+
           <div className="txn-search-wrap">
             <Search size={14} className="txn-search-icon" />
             <input
@@ -201,7 +181,7 @@ export default function Transactions({ mode = 'UPI' }) {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search invoice, customer, GSTIN..."
               className="pos-input txn-search-input"
-              aria-label={`Search ${activeMeta.label} transactions`}
+              aria-label={`Search ${activeMeta.key} transactions`}
             />
             {searchQuery && (
               <button
@@ -213,44 +193,6 @@ export default function Transactions({ mode = 'UPI' }) {
                 <X size={13} />
               </button>
             )}
-          </div>
-        </div>
-      </div>
-
-      {/* Received & Billed KPI Cards */}
-      <div className="txn-kpi-grid">
-        <div className="txn-kpi-card is-received">
-          <div className="txn-kpi-top">
-            <span className="txn-kpi-label">Total Received</span>
-            <span className="txn-kpi-icon is-received">
-              <CheckCircle2 size={16} />
-            </span>
-          </div>
-          <div className="txn-kpi-value is-received tabular-nums">
-            {formatINR(totalReceived)}
-          </div>
-          <div className="txn-kpi-note tabular-nums">
-            {collectionPct}% collected across {filteredBills.length}{' '}
-            {filteredBills.length === 1 ? 'invoice' : 'invoices'}
-          </div>
-        </div>
-
-        <div className="txn-kpi-card is-billed">
-          <div className="txn-kpi-top">
-            <span className="txn-kpi-label">Total Billed</span>
-            <span className="txn-kpi-icon is-billed">
-              <Receipt size={16} />
-            </span>
-          </div>
-          <div className="txn-kpi-value tabular-nums">
-            {formatINR(totalBilled)}
-          </div>
-          <div className="txn-kpi-note tabular-nums">
-            {filteredBills.length === 0
-              ? 'No invoices in this view'
-              : totalPending > 0
-              ? `Pending balance: ${formatINR(totalPending)}`
-              : 'All invoices fully settled'}
           </div>
         </div>
       </div>

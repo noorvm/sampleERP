@@ -243,6 +243,61 @@
   border-color: var(--brand-blue);
 }
 
+.dl-date-input {
+  height: 36px;
+  padding: 0 11px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-primary);
+  background: #ffffff;
+  outline: none;
+  font-family: inherit;
+}
+
+.dl-date-input:focus {
+  border-color: var(--brand-blue);
+  box-shadow: 0 0 0 3px rgba(29, 100, 184, 0.12);
+}
+
+.dl-all-dates-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.dl-all-dates-btn:hover {
+  background: #f8fafc;
+}
+
+.dl-all-dates-btn.is-active {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  color: var(--brand-blue);
+}
+
+.dl-empty-link {
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--brand-blue);
+  font-size: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
 /* Delivery Cards Grid */
 .dl-list {
   padding: 14px 16px;
