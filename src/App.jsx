@@ -338,6 +338,7 @@ export default function App() {
                 <Route path="/suppliers/add" element={<AddSupplier />} />
                 
                 {/* Expense Management */}
+                <Route path="/expenses" element={<ExpenseReports />} />
                 <Route path="/expenses/add" element={<AddExpense />} />
                 <Route path="/expenses/categories" element={<ExpenseCategories />} />
                 <Route path="/expenses/office" element={<OfficeExpenses />} />
@@ -381,8 +382,8 @@ export default function App() {
                 <Route path="/technician-info" element={<TechnicianInfo />} />
 
                 {/* Transactions */}
-                <Route path="/transactions" element={<Navigate to="/transactions/upi" replace />} />
-                <Route path="/transactions/upi" element={<Transactions mode="UPI" />} />
+                <Route path="/transactions" element={<Navigate to="/transactions/cash" replace />} />
+                <Route path="/transactions/upi" element={<Navigate to="/transactions/bank" replace />} />
                 <Route path="/transactions/cash" element={<Transactions mode="Cash" />} />
                 <Route path="/transactions/bank" element={<Transactions mode="Bank" />} />
 

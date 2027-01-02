@@ -98,6 +98,7 @@ export default function Sidebar({ mobileOpen = false, onClose }) {
       isSalesBillingActive ||
       (item.id === 'Transaction' && location.pathname.startsWith('/transactions')) ||
       (item.id === 'customer-management' && location.pathname.startsWith('/customers/')) ||
+      (item.id === 'expense-management' && location.pathname.startsWith('/expenses/')) ||
       isChildActive;
     const isOpen = hasChildren && openMenuId === item.id;
     const showLowStockBadge = item.badgeKey === 'lowStock' && lowStockCount > 0;

@@ -52,11 +52,6 @@
   flex-shrink: 0;
 }
 
-.txn-mode-icon.is-upi {
-  background: #ede9fe;
-  color: #6d28d9;
-}
-
 .txn-mode-icon.is-cash {
   background: #dcfce7;
   color: #15803d;
@@ -74,84 +69,31 @@
   flex-wrap: wrap;
 }
 
-/* Received & Billed KPI Cards */
-.txn-kpi-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  flex-shrink: 0;
-}
-
-.txn-kpi-card {
-  background: #ffffff;
-  border: 1px solid var(--card-border);
-  border-radius: 10px;
-  padding: 13px 16px;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.txn-kpi-card.is-received {
-  border-left: 3.5px solid #16a34a;
-  background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 60%);
-}
-
-.txn-kpi-card.is-billed {
-  border-left: 3.5px solid var(--brand-blue);
-  background: linear-gradient(135deg, #eff6ff 0%, #ffffff 60%);
-}
-
-.txn-kpi-top {
-  display: flex;
+/* Compact Total Received Amount */
+.txn-received-summary {
+  height: 34px;
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  white-space: nowrap;
 }
 
-.txn-kpi-label {
+.txn-received-summary-label {
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text-muted);
+  letter-spacing: 0.04em;
+  color: #166534;
 }
 
-.txn-kpi-icon {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.txn-kpi-icon.is-received {
-  background: #dcfce7;
-  color: #15803d;
-}
-
-.txn-kpi-icon.is-billed {
-  background: #dbeafe;
-  color: var(--brand-blue);
-}
-
-.txn-kpi-value {
-  font-size: 21px;
+.txn-received-summary-value {
+  font-size: 14px;
   font-weight: 800;
-  color: var(--text-primary);
-  line-height: 1.2;
-}
-
-.txn-kpi-value.is-received {
   color: #15803d;
-}
-
-.txn-kpi-note {
-  font-size: 11.5px;
-  color: var(--text-secondary);
 }
 
 .txn-search-wrap {
@@ -304,10 +246,6 @@
 }
 
 @media (max-width: 767px) {
-  .txn-kpi-grid {
-    grid-template-columns: 1fr;
-  }
-
   .txn-header-right {
     width: 100%;
   }

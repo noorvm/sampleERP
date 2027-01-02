@@ -12,6 +12,7 @@ import {
   Truck,
   Inbox,
   Check,
+  RotateCcw,
 } from 'lucide-react';
 import { formatINR, useErp } from '../../context/ErpContext';
 import './Delivery.css';
@@ -124,6 +125,8 @@ export default function Delivery() {
   );
 
   const [search, setSearch] = useState('');
+  const [selectedDate, setSelectedDate] = useState(() => getTodayISO());
+  const [showAllDates, setShowAllDates] = useState(false);
   const [statusFilter, setStatusFilter] = useState('ALL'); // ALL | Assigned | Delivered
   const [paymentFilter, setPaymentFilter] = useState('ALL'); // ALL | Pending | Received
   const [toast, setToast] = useState({ msg: '', type: '' });
@@ -217,10 +220,12 @@ export default function Delivery() {
     };
   }, [scopedDeliveries]);
 
-  // Filtered list
+  // Filtered & date-sorted list
   const filteredDeliveries = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return scopedDeliveries.filter((d) => {
+    const filtered = scopedDeliveries.filter((d) => {
+      const deliveryDate = String(d.scheduledDate || '').slice(0, 10);
+      if (!showAllDates && selectedDate && deliveryDate !== selectedDate) return false;
       if (statusFilter !== 'ALL' && d.deliveryStatus !== statusFilter) return false;
       if (paymentFilter !== 'ALL' && d.paymentStatus !== paymentFilter) return false;
       if (!q) return true;
@@ -233,7 +238,15 @@ export default function Delivery() {
         String(d.customerPhone || '').toLowerCase().includes(q)
       );
     });
-  }, [scopedDeliveries, search, statusFilter, paymentFilter]);
+
+    return [...filtered].sort((a, b) => {
+      const dateDiff = String(b.scheduledDate || '').localeCompare(
+        String(a.scheduledDate || '')
+      );
+      if (dateDiff !== 0) return dateDiff;
+      return String(b.id || '').localeCompare(String(a.id || ''));
+    });
+  }, [scopedDeliveries, search, selectedDate, showAllDates, statusFilter, paymentFilter]);
 
   const openAssignModal = () => {
     setForm(createEmptyForm());
@@ -321,6 +334,9 @@ export default function Delivery() {
     });
 
     setAssignModalOpen(false);
+    if (!showAllDates && created.scheduledDate && created.scheduledDate !== selectedDate) {
+      setSelectedDate(created.scheduledDate);
+    }
     setSelectedDeliveryId(created.id);
     showToast(
       `Delivery ${created.id} assigned to ${created.deliveryPersonName} for bill ${created.billId}.`,
@@ -487,6 +503,31 @@ export default function Delivery() {
           </div>
 
           <div className="dl-filters">
+            <input
+              type="date"
+              className="dl-date-input"
+              aria-label="Filter deliveries by date"
+              value={selectedDate}
+              onChange={(e) => {
+                setSelectedDate(e.target.value);
+                setShowAllDates(false);
+              }}
+            />
+
+            <button
+              type="button"
+              className={`dl-all-dates-btn${showAllDates ? ' is-active' : ''}`}
+              onClick={() => {
+                if (showAllDates && !selectedDate) {
+                  setSelectedDate(getTodayISO());
+                }
+                setShowAllDates((prev) => !prev);
+              }}
+            >
+              <RotateCcw size={14} />
+              <span>Show All Dates</span>
+            </button>
+
             <select
               className="dl-select"
               value={statusFilter}
@@ -511,17 +552,34 @@ export default function Delivery() {
 
         {filteredDeliveries.length === 0 ? (
           <div className="dl-empty">
-            No approved deliveries yet.{' '}
-            {pendingInboxDeliveries.length > 0 ? (
+            {scopedDeliveries.length > 0 && !showAllDates && selectedDate ? (
               <>
-                You have <strong>{pendingInboxDeliveries.length}</strong> pending delivery{' '}
-                {pendingInboxDeliveries.length === 1 ? 'bill' : 'bills'} in the{' '}
-                <strong>Delivery Inbox</strong> awaiting staff assignment &amp; approval.
+                No deliveries scheduled for <strong>{selectedDate}</strong>.{' '}
+                <button
+                  type="button"
+                  className="dl-empty-link"
+                  onClick={() => setShowAllDates(true)}
+                >
+                  Show all dates ({scopedDeliveries.length})
+                </button>
               </>
+            ) : scopedDeliveries.length > 0 ? (
+              <>No deliveries match the current search or filters.</>
             ) : (
               <>
-                Bills billed with the <strong>Delivery</strong> checkbox appear in the{' '}
-                <strong>Delivery Inbox</strong> for staff assignment and approval.
+                No approved deliveries yet.{' '}
+                {pendingInboxDeliveries.length > 0 ? (
+                  <>
+                    You have <strong>{pendingInboxDeliveries.length}</strong> pending delivery{' '}
+                    {pendingInboxDeliveries.length === 1 ? 'bill' : 'bills'} in the{' '}
+                    <strong>Delivery Inbox</strong> awaiting staff assignment &amp; approval.
+                  </>
+                ) : (
+                  <>
+                    Bills billed with the <strong>Delivery</strong> checkbox appear in the{' '}
+                    <strong>Delivery Inbox</strong> for staff assignment and approval.
+                  </>
+                )}
               </>
             )}
           </div>

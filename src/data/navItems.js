@@ -16,9 +16,9 @@ import {
   UserCog,
   Wrench,
   CreditCardPlus,
+  Camera,
   CheckCircle2,
 } from 'lucide-react';
-import icon from 'lucide-react/icons/';
 export const NAV_ITEMS = [
   // Overview (pinned at top)
   {
@@ -51,7 +51,11 @@ export const NAV_ITEMS = [
     path: '/whatsapp',
     icon: MessageCircle,
   },
-
+  {
+    id: 'camera',
+    label: 'camera',
+    icon: Camera,
+  },
   // Sales & Customers
   {
     id: 'sales-billing',
@@ -59,11 +63,6 @@ export const NAV_ITEMS = [
     category: 'Sales & Customers',
     path: '/sales/new-bill',
     icon: ShoppingBag,
-  },
-  {
-    id: 'Camera',
-    label: 'Camera',
-    icon: Camera,
   },
   {
     id: 'customer-management',
@@ -120,12 +119,8 @@ export const NAV_ITEMS = [
     id: 'expense-management',
     label: 'Expenses',
     category: 'Finance & Reports',
+    path: '/expenses/reports',
     icon: Wallet,
-    children: [
-      { id: 'add-expense', label: 'Add Expense', path: '/expenses/add' },
-      { id: 'expense-categories', label: 'Expense Categories', path: '/expenses/categories' },
-      { id: 'expense-reports', label: 'Expense Reports', path: '/expenses/reports' },
-    ],
   },
   {
     id: 'gst-tax-management',
@@ -168,7 +163,7 @@ export const NAV_ITEMS = [
     id: 'Transaction',
     label: 'Transaction',
     category: 'Finance & Reports',
-    path: '/transactions/upi',
+    path: '/transactions/cash',
     icon: CreditCardPlus,
   },
 

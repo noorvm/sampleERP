@@ -1,10 +1,9 @@
 import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Smartphone, Banknote, Landmark } from 'lucide-react';
+import { Banknote, Landmark } from 'lucide-react';
 import './SalesBillingTabs.css';
 
 const TRANSACTION_TABS = [
-  { id: 'upi', label: 'UPI', path: '/transactions/upi', icon: Smartphone },
   { id: 'cash', label: 'Cash', path: '/transactions/cash', icon: Banknote },
   { id: 'bank', label: 'Bank', path: '/transactions/bank', icon: Landmark },
 ];

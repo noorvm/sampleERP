@@ -1,5 +1,7 @@
 import React, { useRef, useState } from 'react';
-import { FileText, RotateCcw, Send, Upload, X } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { ArrowLeft, FileText, RotateCcw, Send, Upload, X } from 'lucide-react';
+import { useErp } from '../../context/ErpContext';
 
 const EXPENSE_CATEGORIES = [
   'Office Expenses',
@@ -24,16 +26,49 @@ const createInitialForm = () => ({
 });
 
 export default function AddExpense() {
+  const navigate = useNavigate();
+  const { addExpense } = useErp();
   const fileInputRef = useRef(null);
   const [toast, setToast] = useState('');
   const [files, setFiles] = useState([]);
+  const [readingFiles, setReadingFiles] = useState(false);
   const [form, setForm] = useState(createInitialForm);
 
-  const handleFilesSelected = (e) => {
+  const readFileAsDataUrl = (file) =>
+    new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        resolve({
+          id: `${file.name}-${file.size}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          name: file.name,
+          size: file.size,
+          mimeType: file.type || '',
+          dataUrl: String(reader.result || ''),
+        });
+      };
+      reader.onerror = () => {
+        resolve({
+          id: `${file.name}-${file.size}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          name: file.name,
+          size: file.size,
+          mimeType: file.type || '',
+          dataUrl: '',
+        });
+      };
+      reader.readAsDataURL(file);
+    });
+
+  const handleFilesSelected = async (e) => {
     const picked = Array.from(e.target.files || []);
     if (picked.length === 0) return;
-    setFiles((prev) => [...prev, ...picked]);
     e.target.value = '';
+    setReadingFiles(true);
+    try {
+      const loaded = await Promise.all(picked.map(readFileAsDataUrl));
+      setFiles((prev) => [...prev, ...loaded]);
+    } finally {
+      setReadingFiles(false);
+    }
   };
 
   const removeFile = (idx) => {
@@ -45,29 +80,57 @@ export default function AddExpense() {
     setFiles([]);
   };
 
-  const handleDemoSubmit = (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
-    if (!form.title.trim() || !form.amount) return;
-    setToast(
-      `Demo Expense Request Sent: "${form.title}" (${form.category}) — ₹${Number(
-        form.amount
-      ).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`
-    );
+    if (!form.title.trim() || !form.amount || readingFiles) return;
+    const created = addExpense({
+      title: form.title.trim(),
+      category: form.category,
+      amount: Number(form.amount),
+      date: form.date || getTodayISO(),
+      paymentMode: form.paymentMode,
+      reference: form.transactionId.trim() || undefined,
+      notes: form.notes.trim(),
+      files,
+    });
+    const message = `Expense "${created.title}" (${created.category}) — ₹${Number(
+      created.amount
+    ).toLocaleString('en-IN', { minimumFractionDigits: 2 })} added to Expense Report.`;
     handleReset();
-    setTimeout(() => setToast(''), 3500);
+    setToast(message);
+    navigate('/expenses/reports', { state: { notice: message } });
   };
 
   return (
     <div className="ae-page">
       {toast && <div className="ae-toast">{toast}</div>}
 
-      <form className="ae-card" onSubmit={handleDemoSubmit}>
+      <form className="ae-card" onSubmit={handleSubmit}>
         {/* Pinned Card Header */}
-        <div className="ae-header">
-          <h2 className="ae-title">Add Expense</h2>
-          <p className="ae-subtitle">
-            Expenses submitted here are sent as a request to the Accountant for acceptance.
-          </p>
+        <div
+          className="ae-header"
+          style={{
+            display: 'flex',
+            alignItems: 'flex-start',
+            justifyContent: 'space-between',
+            gap: '12px',
+            flexWrap: 'wrap',
+          }}
+        >
+          <div>
+            <h2 className="ae-title">Add Expense</h2>
+            <p className="ae-subtitle">
+              Record an expense and attach bills or receipts to view in the Expense Report.
+            </p>
+          </div>
+          <button
+            type="button"
+            className="ae-reset-btn"
+            onClick={() => navigate('/expenses/reports')}
+          >
+            <ArrowLeft size={14} />
+            <span>Back to Expense Report</span>
+          </button>
         </div>
 
         {/* Fixed-Fit Form Body */}
@@ -190,14 +253,16 @@ export default function AddExpense() {
               >
                 <Upload size={18} className="ae-upload-icon" />
                 <span className="ae-drop-text">
-                  Images, PDF, or receipts (multiple files allowed)
+                  {readingFiles
+                    ? 'Loading selected files...'
+                    : 'Images, PDF, or receipts (multiple files allowed)'}
                 </span>
               </div>
 
               {files.length > 0 && (
                 <div className="ae-file-list">
                   {files.map((file, idx) => (
-                    <span key={`${file.name}-${idx}`} className="ae-file-chip">
+                    <span key={file.id || `${file.name}-${idx}`} className="ae-file-chip">
                       <FileText size={13} />
                       <span>{file.name}</span>
                       <button
@@ -222,9 +287,9 @@ export default function AddExpense() {
             <RotateCcw size={14} />
             <span>Reset</span>
           </button>
-          <button type="submit" className="ae-submit-btn">
+          <button type="submit" className="ae-submit-btn" disabled={readingFiles}>
             <Send size={14} />
-            <span>Submit Expense Request</span>
+            <span>{readingFiles ? 'Preparing Files...' : 'Submit Expense'}</span>
           </button>
         </div>
       </form>

@@ -1204,10 +1204,12 @@ export function ErpProvider({ children }) {
       title: exp.title,
       category: exp.category || 'Office Expenses',
       amount: Number(exp.amount || 0),
-      date: exp.date || '2026-12-15',
+      date: exp.date || new Date().toISOString().slice(0, 10),
       paymentMode: exp.paymentMode || 'Cash',
       reference: exp.reference || `REF-${Date.now().toString().slice(-4)}`,
       submittedBy: exp.submittedBy || 'Admin',
+      notes: exp.notes || '',
+      files: Array.isArray(exp.files) ? exp.files : [],
       status: 'Pending',
     };
     setExpenses((prev) => [nextExp, ...prev]);
